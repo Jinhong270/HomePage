@@ -108,6 +108,121 @@ kbd, code { font: inherit }
 .sky { z-index: -1; background: var(--bg) }
 .sky canvas { display: block; image-rendering: pixelated }
 #lake-cat { position: absolute; image-rendering: pixelated }
+.scene-tools { position: absolute; inset: auto 0 1.42rem; pointer-events: none }
+#scene-controls {
+  --glass: color-mix(in srgb, var(--panel) 84%, transparent);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  background: var(--glass);
+  border: 1px solid color-mix(in srgb, var(--ink) 19%, transparent);
+  border-radius: .55rem;
+  pointer-events: auto;
+  padding: 2px;
+  vertical-align: bottom;
+}
+#scene-controls .icon-btn, #weather {
+  width: 2.26rem;
+  height: 2.15rem;
+  color: var(--dim);
+  border-radius: .36rem;
+}
+#scene-controls .icon { width: 1.04rem; height: 1.04rem; stroke-width: 2 }
+#scene-controls button:not(:disabled):hover, #weather[aria-expanded=true] { color: var(--ink); background-color: var(--shade) }
+#weather {
+  width: auto;
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: .5rem;
+  margin-right: .48rem;
+  padding-inline: .55rem;
+  color: var(--ink);
+  font: 500 .81rem/1.4 var(--mono);
+  white-space: nowrap;
+}
+#weather::after { content: ""; position: absolute; left: calc(100% + .23rem); width: 1px; height: 52%; background: var(--border) }
+#weather-icon { width: 1.34rem; height: auto; image-rendering: pixelated }
+#weather .icon { width: .9rem; color: var(--dim); transition: transform .22s }
+#weather[aria-expanded=true] .icon { transform: rotate(180deg) }
+#weather-menu {
+  position: absolute;
+  bottom: calc(100% + .65rem);
+  left: -1px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: .45rem;
+  width: min(29rem,90vw);
+  border-radius: .74rem;
+  padding: .65rem;
+  background-color: var(--panel);
+  box-shadow: 0 12px 44px #08051438;
+  border: 1px solid var(--border);
+  transform-origin: 10% 100%;
+}
+#weather-menu button {
+  border-radius: .35rem;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  font-size: .83rem;
+  font-weight: 500;
+  color: var(--dim);
+}
+#weather-menu [aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: var(--shade) }
+#weather-menu span { display: block; padding: .45rem .13rem }
+#weather-menu canvas { width: 100%; display: block; image-rendering: pixelated }
+#viewer {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--bg);
+  isolation: isolate;
+}
+#viewer .sky { inset: 0; transform: none; mask-image: none; max-width: none; height: 100% }
+#viewer #scene-controls {
+  position: absolute;
+  left: max(5%,env(safe-area-inset-left));
+  bottom: max(4%,env(safe-area-inset-bottom));
+}
+#viewer [data-close] {
+  position: absolute;
+  right: max(3%,env(safe-area-inset-right));
+  top: max(3%,env(safe-area-inset-top));
+  color: var(--ink);
+  background-color: color-mix(in srgb, var(--panel) 86%, transparent);
+}
+#scene-hint {
+  margin: 0;
+  position: absolute;
+  top: max(4%,env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 64%;
+  padding: .6rem .95rem;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  color: var(--ink);
+  text-align: center;
+  font-size: .9rem;
+  line-height: 1.5;
+  border-radius: .55rem;
+  pointer-events: none;
+}
+@keyframes hint { to { opacity: 0 } }
+@media (prefers-reduced-motion: no-preference) {
+  #viewer[open] #scene-hint { animation: hint 1s ease 5s forwards }
+  dialog[open]:not(#viewer), #weather-menu:not([hidden]) { animation: appear .19s ease-out }
+  @keyframes appear { from { opacity: 0; transform: translateY(6px) scale(.988) } }
+  :root { transition: background-color .46s, color .28s }
+}
+:root[data-paused] h1 i { animation: none }
+:root[data-paused] #scene-hint { display: none }
 .mast { min-height: 5.75rem; display: flex; align-items: center }
 .brand {
   font: 700 1.1875rem/1 var(--mono);
@@ -129,6 +244,7 @@ nav a, nav button {
   white-space: nowrap;
 }
 nav kbd { font: 450 .9rem/1.2 var(--mono); color: var(--low); letter-spacing: -.065em }
+#open-terminal .icon { display: none }
 nav :is(a,button):hover, nav a[aria-current], nav a[aria-current] kbd, nav :is(a,button):hover kbd { color: var(--accent) }
 .locale {
   display: inline-flex;
@@ -208,7 +324,7 @@ h1 i {
 .btn .icon { width: 1.32rem; height: 1.32rem }
 
 .repositories { padding: 2.5rem 0 2.2rem; scroll-margin-top: .4rem }
-.repo-head { display: flex; align-items: center; justify-content: space-between; padding-block: 0 1.48rem; gap: 1.5rem }
+.repo-head { display: flex; align-items: center; padding-block: 0 1.48rem; gap: 1.18rem }
 h2 { font-size: 1.5rem; letter-spacing: .02em; display: flex; gap: .75rem; align-items: center; line-height: 1.4 }
 #repo-title svg { color: var(--accent); width: 1.6rem }
 #repo-count {
@@ -220,7 +336,22 @@ h2 { font-size: 1.5rem; letter-spacing: .02em; display: flex; gap: .75rem; align
   letter-spacing: 0;
 }
 #repo-count:empty { display: none }
-.tools { display: flex; align-items: center; gap: 1.75rem }
+#saved {
+  display: inline-flex;
+  gap: .4rem;
+  align-items: center;
+  color: var(--dim);
+  font-size: .91rem;
+  min-height: 2.38rem;
+  padding: .3rem .62rem;
+  border-radius: .42rem;
+}
+#saved-count { font: .79rem var(--mono) }
+#saved-count:empty { display: none }
+#saved .icon, .repo-line .icon-btn .icon { width: 1.08rem; height: 1.08rem }
+#saved:hover, #saved[aria-pressed=true] { color: var(--accent); background: var(--shade) }
+:is(#saved,.save-repo)[aria-pressed=true] .icon { color: var(--accent); fill: currentColor }
+.tools { display: flex; align-items: center; gap: 1.6rem; margin-left: auto; min-width: 0 }
 .tools label {
   display: flex;
   align-items: center;
@@ -234,6 +365,7 @@ h2 { font-size: 1.5rem; letter-spacing: .02em; display: flex; gap: .75rem; align
 .tools .icon { width: 1.075rem; height: 1.075rem; stroke-width: 1.8 }
 .tools .search-box {
   width: clamp(12rem, 15vw, 13rem);
+  min-width: 6.7rem;
   border: 1px solid var(--border);
   background: var(--field);
   border-radius: .43rem;
@@ -260,8 +392,63 @@ h2 { font-size: 1.5rem; letter-spacing: .02em; display: flex; gap: .75rem; align
 .option .icon { width: .96rem; height: .96rem; stroke-width: 2 }
 #repos { list-style: none; padding: 0; border-top: 1px solid var(--line) }
 #repos li { border-bottom: 1px solid var(--line) }
+.repo-line { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; position: relative }
+.repo-line .icon-btn { width: 2.35rem; height: 2.35rem; color: var(--low) }
+.repo-line .icon-btn:hover, .repo-line [aria-expanded=true] { color: var(--accent) }
+.repo-line .show-repo { margin-right: -.55rem }
+.show-repo .icon { transition: transform .22s ease }
+.show-repo[aria-expanded=true] .icon { transform: rotate(180deg) }
+.repo-line .save-repo[aria-pressed=true] .icon { animation: mark .26s ease-out }
+@keyframes mark { 45% { transform: scale(1.23) } }
+.repo-details {
+  padding: 0 0 1.32rem 3.37rem;
+  display: grid;
+  gap: .95rem;
+  color: var(--dim);
+  font-size: .88rem;
+  animation: reveal .18s ease-out;
+}
+@keyframes reveal { from { opacity: 0; transform: translateY(-.32rem) } }
+.repo-facts, .repo-topics, .repo-facts > span, .clone button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .58rem 1.55rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.repo-facts > span { gap: .42rem; min-width: 0 }
+.repo-details .icon { width: 1rem; height: 1rem }
+.repo-topics { gap: .45rem }
+.repo-topics button {
+  background: var(--shade);
+  padding: .35rem .6rem;
+  color: var(--ink);
+  border-radius: .3rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.repo-topics button:hover { color: var(--accent) }
+.clone {
+  display: flex;
+  min-width: 0;
+  max-width: 40rem;
+  border: 1px solid var(--border);
+  background: var(--field);
+  border-radius: .45rem;
+}
+.clone input {
+  flex: 1;
+  min-width: 0;
+  padding: .62rem .85rem;
+  font: .84rem/1.5 var(--mono);
+  color: var(--ink);
+  border-radius: inherit;
+}
+.clone button { flex-wrap: nowrap; gap: .45rem; border-left: 1px solid var(--border); padding: .45rem .85rem }
+.clone button:hover { color: var(--accent) }
+.manual { color: var(--accent) }
 .repo {
-  padding-block: 1.27rem;
+  padding: 1.27rem clamp(.62rem, 1.95vw, 2rem) 1.27rem 0;
   min-height: 5.05rem;
   display: grid;
   grid-template-columns: 1fr 16% 8% 8% 12%;
@@ -269,7 +456,7 @@ h2 { font-size: 1.5rem; letter-spacing: .02em; display: flex; gap: .75rem; align
   align-items: center;
   position: relative;
 }
-.repo::before {
+.repo-line::before {
   content: "";
   position: absolute;
   inset: 3px -.85rem;
@@ -279,10 +466,11 @@ h2 { font-size: 1.5rem; letter-spacing: .02em; display: flex; gap: .75rem; align
   opacity: 0;
   transition: opacity .16s;
 }
-.repo:hover::before { opacity: 1 }
+.repo-line:hover::before { opacity: 1 }
 .repo:hover h3 { color: var(--accent) }
+.repo:hover .pixel-icon { transform: translateY(-2px) }
 .repo-main { display: flex; align-items: center; gap: 1.25rem; min-width: 0 }
-.pixel-icon { flex: 0 0 2.125rem; height: 2.125rem; image-rendering: pixelated }
+.pixel-icon { flex: 0 0 2.125rem; height: 2.125rem; image-rendering: pixelated; transition: transform .18s }
 .repo h3 { font: 600 1.15rem/1.45 var(--mono); letter-spacing: -.035em; overflow-wrap: anywhere; transition: color .15s }
 .repo p { font-size: .97rem; line-height: 1.5; color: var(--dim); overflow-wrap: anywhere; margin-top: .34rem; max-width: 35rem }
 .lang, .metric, .repo time { font: 400 .89rem/1.4 var(--mono); color: var(--dim); display: flex; align-items: center; gap: .5rem }
@@ -320,6 +508,8 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
 .bar h2 { font-size: 1.06rem; font-weight: 600; letter-spacing: 0 }
 .bar h2 .icon { color: var(--accent); stroke-width: 2 }
 #terminal-panel { width: 42rem; font-family: var(--mono) }
+#terminal-panel[open] { display: flex; flex-direction: column }
+#terminal-panel :is(.bar,#command-form,#shortcuts) { flex: none }
 #terminal-output {
   padding: 1.6rem;
   height: clamp(12rem, 55dvh, 24rem);
@@ -348,12 +538,12 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
 #command-form { padding: .75rem 1.45rem; display: flex; align-items: center; gap: .75rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line) }
 #command-form input { flex: 1; min-width: 0; outline: none; font-size: 1rem }
 #command-form:focus-within { border-bottom-color: var(--accent) }
-#shortcuts { padding: .7rem 1.4rem 1rem; display: flex; gap: .45rem; flex-wrap: wrap }
+#shortcuts { padding: .7rem 1.4rem 1rem; display: flex; gap: .4rem; flex-wrap: wrap }
 #terminal-panel :is(form,#shortcuts) button {
   border: 1px solid var(--border);
   border-radius: .32rem;
   font-size: .9rem;
-  padding: .3rem .55rem;
+  padding: .3rem .45rem;
   color: var(--dim);
 }
 #terminal-panel :is(form,#shortcuts) button:hover { color: var(--accent); border-color: var(--accent) }
@@ -369,12 +559,16 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
   .repo { grid-template-columns: 1fr 18% 8% 8% 12% }
   .intro { padding-block: 3.3rem 5.8rem }
   .hero { min-height: 29rem }
+  .repo-head { gap: .75rem }
+  .repo-line .icon-btn { width: 2.1rem }
+  .repo { padding-right: .6rem }
 }
 @media (max-width: 910px) {
   .wrap { width: 90% }
   .tools { gap: .85rem }
   .repo-head { gap: .5rem }
   .repo-main { gap: .82rem }
+  .repo-details { padding-left: 2.94rem }
   .repo h3 { font-size: 1.05rem }
   nav { gap: 1.22rem }
   #repo-title { font-size: 1.3rem; gap: .6rem }
@@ -388,6 +582,8 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
   .details a { display: none }
   .intro-text { max-width: 54% }
   .repo time, .metric, .lang { font-size: .84rem }
+  .repo time { white-space: normal; text-align: right }
+  #saved { padding-inline: .4rem }
 }
 @media (max-width: 835px) {
   nav kbd { display: none }
@@ -395,10 +591,16 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
   .intro-text { max-width: 58% }
   .btn { padding-inline: 1.02rem }
   .repo { grid-template-columns: 1fr 17% 8% 8% 15% }
+  .tools { gap: .72rem }
 }
 @media (max-width: 760px) {
-  .hero { min-height: 0; padding-bottom: clamp(16.25rem, 60vw, 22.5rem) }
+  .hero { min-height: 0; padding-bottom: clamp(18.65rem, 66vw, 24rem) }
   .sky { inset: auto 0 0; height: clamp(26rem, 82vw, 34rem) }
+  .scene-tools { bottom: .85rem }
+  #scene-controls { box-shadow: 0 2px 12px #0d0c2626 }
+  #weather { gap: .35rem; padding-inline: .4rem; font-size: .77rem }
+  #weather-menu { padding: .5rem; gap: .35rem; width: min(91vw,26rem) }
+  #weather-menu button { font-size: .78rem }
   .mast { min-height: 4.65rem }
   .brand { font-size: 1.015rem; gap: .53rem }
   .brand img { width: 2rem }
@@ -417,7 +619,8 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
   .btn { padding: .6rem 1.18rem; min-height: 2.78rem; font-size: .94rem }
   .btn .icon { width: 1.2rem; height: 1.2rem }
   .repositories { padding-top: 1.8rem }
-  .repo-head { align-items: start; flex-direction: column; gap: 1.1rem; padding-bottom: 1rem }
+  .repo-head { flex-wrap: wrap; gap: .73rem; padding-bottom: 1rem }
+  #saved { margin-left: auto; margin-right: -.38rem }
   #repo-title { font-size: 1.3rem; gap: .6rem }
   #repo-title svg { width: 1.41rem }
   .tools { width: 100%; gap: 1.25rem }
@@ -427,14 +630,23 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
   .tools kbd { display: none }
   .option { max-width: 31%; overflow: hidden }
   .option span { text-overflow: ellipsis; overflow: hidden }
-  .repo { grid-template-columns: 1fr 19% 9% 9% 14%; min-height: 4.65rem }
+  .repo { grid-template-columns: 1fr 22% 9% 9% 14%; min-height: 4.65rem }
+  .repo-details { padding-left: 2.62rem }
   .metric, .lang { gap: .37rem }
   .pixel-icon { flex: 0 0 1.8rem; height: 1.8rem }
 }
 @media (max-width: 620px) {
   .wrap { width: calc(100% - 2.6rem) }
-  .repo { grid-template-columns: minmax(0, max-content) auto auto minmax(max-content, 1fr); gap: .4rem 1.4rem; padding-block: 1rem 1.15rem; padding-left: 2.9rem }
-  .repo-main { grid-column: 1/-1 }
+  .repo-line { display: flex; align-items: flex-start }
+  .repo-line .icon-btn { position: absolute; top: .62rem; width: 2.35rem; height: 2.35rem }
+  .repo-line .show-repo { right: 0 }
+  .repo-line .save-repo { right: 1.8rem }
+  .repo { width: 100%; grid-template-columns: minmax(0,max-content) max-content max-content minmax(max-content,1fr); gap: .54rem 1.4rem; padding: 1rem 0 1.15rem 2.9rem }
+  .repo-main { grid-column: 1/-1; min-height: 1.62rem; padding-right: 4.18rem }
+  .repo-details { padding-left: 0; gap: .76rem }
+  .clone input { font-size: .8rem; padding: .68rem .65rem }
+  .clone button { padding-inline: .58rem; font-size: .81rem }
+  .repo-facts { gap: .47rem 1rem; font-size: .82rem }
   .pixel-icon { position: absolute; top: 1.24rem; left: 0; height: 1.96rem; width: 1.96rem }
   .repo p { font-size: .94rem }
   .repo h3 { font-size: 1.06rem }
@@ -447,7 +659,7 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
   nav { gap: clamp(.85rem, 4.2vw, 1.75rem); margin-inline: auto }
   .locale { margin-left: 0 }
   #theme { margin-left: .25rem }
-  #terminal-output { padding: 1rem; font-size: .92rem; line-height: 1.62; height: min(57dvh, calc(100dvh - 16rem)) }
+  #terminal-output { padding: 1rem; min-height: 0; font-size: .92rem; line-height: 1.62; height: min(57dvh, calc(100dvh - 17rem)) }
   #terminal-output img { width: 2.75rem; height: 2.75rem }
   #terminal-output:focus-visible { outline-offset: -2px }
   .portrait { gap: .7rem }
@@ -462,6 +674,16 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
 @media (max-width: 465px) {
   nav a[href="#home"] { display: none }
   .btn { padding-inline: 1rem; gap: .5rem }
+  #open-terminal:lang(ja) .icon { display: block }
+  #open-terminal:lang(ja) span, #saved:lang(es) [data-i18n], #saved:lang(ja) [data-i18n] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  #saved { min-width: 2.45rem; justify-content: center }
 }
 @media (max-width: 450px) {
   .intro { padding-top: 2.15rem }
@@ -476,13 +698,23 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
   .bar { padding-right: .4rem }
 }
 @media (max-width: 365px) {
+  #weather-menu { grid-template-columns: repeat(2, minmax(0,1fr)); width: 14rem }
+  .scene-tools { bottom: .5rem }
+  .scene-tools #weather-name { display: none }
+  .scene-tools #weather { gap: .18rem; padding-inline: .35rem }
+  #saved { font-size: .82rem; padding-inline: .2rem }
+  #repo-title { font-size: 1.15rem; gap: .45rem }
+  #repo-count { font-size: .8rem; padding-inline: .4rem }
+  #open-terminal:lang(ja) { min-width: 1.4rem }
+  nav:lang(ja) { gap: .65rem }
   .wrap { width: calc(100% - 1.65rem) }
   .details { gap: .26rem .65rem; font-size: .81rem }
   .tools { gap: .65rem }
   .tools .search-box { padding-left: .44rem }
   .tools .search-box .icon { display: none }
   .btn { padding-inline: .69rem; font-size: .87rem; gap: .4rem }
-  .repo { column-gap: .65rem }
+  .repo { column-gap: .54rem }
+  .lang, .metric, .repo time { font-size: .76rem; gap: .26rem }
   .lang { max-width: 36vw }
   .sync { font-size: .74rem }
   nav { gap: .91rem }
@@ -497,7 +729,9 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
 }
 @media (max-height: 530px) {
   #terminal-output { height: max(7rem, calc(100dvh - 16.25rem)) }
-  #shortcuts { padding-block: .5rem }
+  #terminal-panel .bar, #command-form { padding-block: .25rem }
+  #shortcuts { padding-block: .5rem; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin }
+  #terminal-panel #shortcuts button { padding: .3rem .5rem }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important }

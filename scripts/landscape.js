@@ -109,27 +109,34 @@
     }
   }
 
-  function landscape(w, h, { day = false, game = false, compact = false, deep = false } = {}) {
+  function landscape(w, h, { day = false, game = false, compact = false, deep = false, immersive = false, weather = 'clear' } = {}) {
     const layer = makeLayer(w, h)
     const ctx = layer.getContext('2d')
     const box = (...args) => paint(ctx, ...args)
     const rng = random(27091)
     const water = Math.round(h * (game ? 0.80 : compact ? 0.774 : 0.744))
     const radius = Math.round(Math.min(h * (game ? 0.085 : 0.132), w * 0.157))
-    const sun = Math.round(game ? w * 0.52 : compact ? w * 0.41 : w * 0.5 + Math.min(w * 0.198, 111))
-    const sy = water - Math.round(radius * (game ? 2.5 : 1.61))
-    const catX = Math.round(compact ? w * 0.74 : Math.min(w * 0.88, sun + 0.315 * h))
+    const sun = Math.round(game ? w * 0.52 : compact ? w * 0.41 : immersive ? w * .46 : w * 0.5 + Math.min(w * 0.198, 111))
+    const polar = weather === 'aurora' && !day
+    const snow = weather === 'snow'
+    const rain = weather === 'rain'
+    const skyColors = Weather.skies[weather]
+    const sy = water - Math.round(radius * (game ? 2.5 : polar ? 1.78 : 1.61))
+    const catX = Math.round(compact ? w * 0.74 : Math.min(w * 0.88, sun + (immersive ? Math.max(w * .18, h * .35) : .315 * h)))
     const catY = Math.round(h * 0.866)
     const bg = day ? '#fff7e9' : '#101114'
+    const scene = { layer, w, h, sun, sy, water, radius, catX, catY, game, day, compact, deep, immersive, weather }
     const sky = ctx.createLinearGradient(0, 0, 0, water)
-    const tones = day
+    const tones = skyColors ? skyColors[day ? 'day' : 'night'] : day
       ? ['#91c4d8', '#b9deeb', '#f8dfae', '#ffc180']
       : deep ? ['#100f23', '#202347', '#4a4579', '#ba6178']
       : ['#101115', '#1d1d2c', '#4b3549', '#dc6952']
     ;[0, 0.45, 0.79, 1].forEach((p, i) => sky.addColorStop(p, tones[i]))
     box(sky, 0, 0, w, h)
     const glowSize = game ? h * 0.79 : h * 1.09
-    haze(ctx, sun, sy + radius * 0.96, glowSize, glowSize * 0.584, day
+    haze(ctx, sun, sy + radius * 0.96, glowSize, glowSize * 0.584, skyColors && !day
+      ? [[0, skyColors.glow[0]], [.45,skyColors.glow[1]], [1,skyColors.glow[2]]]
+      : day
       ? [[0, '#fff7ad'], [0.37, '#ffe09a'], [1, '#ffe7b000']]
       : deep ? [[0, '#df8796'], [0.4, '#94559396'], [1, '#5a528100']]
       : [[0, '#ffdc85'], [0.18, '#ff9d58'], [0.36, '#f86e45dc'], [0.53, '#bd4b478f'], [0.72, '#843d4947'], [1, '#7b354000']])
@@ -140,17 +147,24 @@
       const a = 0.25 + rng() * 0.68
       const p = rng() * 6
       const distance = Math.hypot(x - sun, (y - sy) * 1.3)
-      if (day || distance < radius * 1.25 || rng() < (y / water) ** 3) continue
+      if (day || rain || snow || distance < radius * 1.25 || rng() < (y / water) ** 3) continue
       const color = rng() > 0.75 ? '#ffb37a' : '#fff2d9'
       const size = rng() > 0.932 ? 1 : 0
-      stars.push({ x, y, a, color, size, p })
+      if (size || i % 3 === 0) stars.push({ x, y, a, color, size, p })
+      else {
+        ctx.globalAlpha = a * .46
+        box(color,x,y)
+      }
     }
+    ctx.globalAlpha = 1
+    Weather.create(scene,random(539))
 
     const cloud = (x, y, length, depth, distance) => {
       const warm = clamp(1 - Math.abs(x - sun) / (h * 0.88))
       const level = (y / water) * warm
       const patches = []
-      const palette = day ? ['#fff6e3', '#fff9e5', '#fffff2']
+      const palette = day ? (rain ? ['#9aadc6','#c6cede','#e7e6f1'] : ['#fff6e3', '#fff9e5', '#fffff2'])
+        : skyColors ? skyColors.clouds
         : deep ? ['#292646', '#60416a', '#ac5a85']
         : level > 0.54 ? ['#a44442', '#ec6140', '#ffad60']
         : level > 0.34 ? ['#693444', '#a8403c', '#f8794c']
@@ -188,17 +202,32 @@
       const scale = radius / 26
       cloud(Math.round(sun + dx * scale), Math.round(sy + dy * scale), Math.ceil(len * scale), size * scale, opacity)
     }
-    haze(ctx, sun, sy, radius * 2.35, radius * 2.15, [
+    haze(ctx, sun, sy, radius * 2.35, radius * 2.15, polar || rain ? [
+      [0, '#e1f2ffb0'], [.42, '#98baff42'], [1,'#689aff00']
+    ] : [
       [0, deep ? '#fce8fd' : '#ffffa7'], [0.46, deep ? '#e7c0ff66' : '#ffbd4f80'], [1, '#ffc16400']
     ])
-    const disk = ctx.createLinearGradient(0, sy - radius, 0, sy + radius)
-    const diskColors = day ? ['#fffef3', '#fffbd3', '#ffe6a5'] : deep ? ['#ffffff', '#fbe6ff', '#f7b0ca'] : ['#fff4b5', '#ffc064', '#ff7944']
+    const size = polar ? Math.round(radius * .62) : radius
+    const disk = ctx.createLinearGradient(0, sy - size, 0, sy + size)
+    const diskColors = day ? ['#fffef3', '#fffbd3', '#ffe6a5'] : skyColors ? skyColors.disk : deep ? ['#ffffff', '#fbe6ff', '#f7b0ca'] : ['#fff4b5', '#ffc064', '#ff7944']
     diskColors.forEach((c, i) => disk.addColorStop(i / 2, c))
-    for (let i = -radius; i < radius; i++) {
-      const half = Math.round(Math.sqrt(radius * radius - (i + 0.5) ** 2))
+    if (rain) ctx.globalAlpha = .48
+    for (let i = -size; i < size; i++) {
+      const half = Math.round(Math.sqrt(size * size - (i + 0.5) ** 2))
       box(disk, sun - half, sy + i, 2 * half)
     }
-    if (!deep) {
+    ctx.globalAlpha = 1
+    if (polar) {
+      for (const [dx,dy,r] of [[-.35,.31,.2],[.36,-.22,.24],[.44,.03,.09],[-.41,-.5,.11],[.18,.57,.14]]) {
+        for (let i = -Math.round(r * size); i <= Math.round(r * size); i++) {
+          const half = Math.round(Math.sqrt(Math.max(0,(r * size) ** 2 - i ** 2)))
+          box('#7ca5ef42', sun + dx * size - half, sy + dy * size + i, 2 * half)
+        }
+      }
+    }
+    if (rain) {
+      for (let i = 0; i < 7; i++) cloud(sun - radius * (2 + rng()), sy + radius * (.32 * i - 1), radius * 5, radius * (.3 + rng() * .54), .51)
+    } else if (!deep && !polar && !snow) {
       ctx.globalAlpha = day ? 0.36 : 0.85
       for (const [left, y, right, width] of [[-1.8,-0.26,-0.65,1],[0.55,-0.12,1.87,1],[-1.57,0.06,-0.15,1],[-1.86,0.12,-0.45,1],[0.16,0.21,1.6,1],[-1.27,0.36,1.27,1],[-1.42,0.51,0.47,2],[-1,0.67,1.09,2],[-0.75,0.83,0.76,2]]) {
         box(day ? '#ffe29c' : '#ff8546', sun + left * radius, sy + y * radius, radius * (right - left), width)
@@ -214,16 +243,23 @@
       }
       return hash(Math.floor(t)) * (1 - t % 1) + hash(Math.floor(t) + 1) * (t % 1)
     }
+    const treetops = new Int16Array(w).fill(water)
     const pine = (x, y, size, color, edge) => {
       const top = y - Math.round(size)
       const thick = Math.max(1, Math.round(size / 24))
       box(color, x - Math.floor(thick / 2), top, thick, size + 2)
+      if (x >= 0 && x < w) treetops[x] = Math.min(top,treetops[x])
       for (let a = 2; a < size * 0.92; a++) {
         const phase = (a / size * 7) % 1
         const span = (a + 1) * (0.07 + phase * 0.095 + rng() * 0.08)
         const left = Math.round(span * (0.68 + rng() * 0.54))
         const right = Math.round(span * (0.7 + rng() * 0.59))
         box(color, x - left, top + a, left + right + 1)
+        if (size > 20) {
+          for (let k = Math.max(0,x - left); k <= Math.min(w - 1,x + right); k++) {
+            treetops[k] = Math.min(treetops[k],top + a)
+          }
+        }
         if (size > 22 && phase > 0.5) {
           box(color, x - left, top + a + 1, Math.ceil(left * 0.49))
           box(color, x + right - 1, top + a + 1, 2)
@@ -231,7 +267,7 @@
         if (edge && rng() < 0.34) box(edge, x - left, top + a)
       }
     }
-    const palette = day
+    const palette = skyColors && !day ? skyColors.ridges : day && (rain || snow) ? Weather.coldDay : day
       ? [['#dc947a', '#ffc18a'], ['#b97b79','#e79b7c'], ['#8a6978','#c68274'], ['#595769','#986467'], ['#393e51','#765766']]
       : deep ? [['#69426c','#be6592'], ['#503664','#92578d'], ['#362d59','#69427a'], ['#282443','#49346b'], ['#191a32','#34274c']]
       : [['#b95045','#ff8b49'], ['#873e43','#ea6643'], ['#563143','#a44640'], ['#312538','#64313c'], ['#1e1c2c','#3e2837']]
@@ -269,6 +305,10 @@
         profile.push(top)
         if (top >= water) continue
         box(color, x, top, 1, water - top)
+        if (snow && layerIndex <= 2) {
+          const cover = (base - top) * .36 - radius * .23 + 4 * noise(x,4,layerIndex)
+          if (cover > 1) box(day ? '#f9faff' : '#c6d9ff',x,top,1,Math.min(water - top,cover))
+        }
       }
       if (layerIndex <= 2) {
         for (let x = 2; x < w - 2; x++) {
@@ -292,11 +332,12 @@
       }
       ridge.push(profile)
     }
-    haze(ctx, sun, water - 6, radius * 2.25, radius * 0.72, [[0, deep ? '#ffb9ec70' : '#ff944460'], [1, '#e4795c00']])
+    haze(ctx, sun, water - 6, radius * 2.25, radius * 0.72, [[0, skyColors ? '#e4cdff4d' : deep ? '#ffb9ec70' : '#ff944460'], [1, '#e4795c00']])
     const lake = ctx.createLinearGradient(0, water, 0, h)
-    lake.addColorStop(0, day ? '#f69f75' : deep ? '#6b4786' : '#c35944')
-    lake.addColorStop(0.39, day ? '#a57d83' : deep ? '#332953' : '#603145')
-    lake.addColorStop(1, day ? '#516076' : deep ? '#1e1d37' : '#221d2c')
+    const lakeColors = skyColors ? (day ? ['#c9c7d7','#91aac8','#5e7894'] : skyColors.lake)
+      : day ? ['#f69f75','#a57d83','#516076'] : deep ? ['#6b4786','#332953','#1e1d37'] : ['#c35944','#603145','#221d2c']
+    const reflection = skyColors ? (day ? ['#ffdfb1','#fff8d4'] : skyColors.reflection) : null
+    ;[0,.39,1].forEach((p,i) => lake.addColorStop(p,lakeColors[i]))
     box(lake, 0, water, w, h - water)
     const waterRng = random(784)
     for (let i = 0; i < h - water; i++) {
@@ -317,22 +358,22 @@
         const x = waterRng() * w
         const dist = Math.abs(x - sun) / radius
         ctx.globalAlpha = 0.16 + waterRng() * 0.48
-        const color = dist < 1.2 + f * 0.76 ? (deep ? '#f89bcb' : '#ff844f') : palette[2][waterRng() > 0.46 ? 1 : 0]
+        const color = dist < 1.2 + f * 0.76 ? (reflection?.[0] || (deep ? '#f89bcb' : '#ff844f')) : palette[2][waterRng() > 0.46 ? 1 : 0]
         box(color, x, y, 1 + Math.round(waterRng() ** 2 * (4 + f * 14)))
       }
       ctx.globalAlpha = 1
-      const band = radius * (0.86 - f * 0.61)
+      const band = size * (0.86 - f * 0.61)
       for (let j = 0; j < 6; j++) {
         const left = sun + (waterRng() * 2 - 1) * band * (0.6 + f)
         const n = (0.4 + waterRng()) * band * 0.64
         ctx.globalAlpha = 0.5 + waterRng() * 0.5
-        box(deep ? '#bd7cae' : day ? '#ffd585' : '#ff7840', left - n * 0.5, y, n)
+        box(reflection?.[0] || (deep ? '#bd7cae' : day ? '#ffd585' : '#ff7840'), left - n * 0.5, y, n)
       }
       ctx.globalAlpha = 1
       if (waterRng() > 0.05 + f * 0.48) {
         const bandWidth = band * (0.24 + 0.96 * waterRng())
         const x = sun - bandWidth * 0.5 + (waterRng() - 0.5) * (3 + f * 16)
-        box(deep ? '#ffe4ee' : f > 0.49 ? '#ffad54' : '#ffda73', x, y, bandWidth)
+        box(reflection?.[1] || (deep ? '#ffe4ee' : f > 0.49 ? '#ffad54' : '#ffda73'), x, y, bandWidth)
       }
     }
     const lights = []
@@ -363,7 +404,7 @@
       }
       for (const [offset, size] of [[0.105,0.195],[0.149,0.284],[0.193,0.2],[0.242,0.41],[0.3,0.25],[0.33,0.49],[0.397,0.34],[0.46,0.51]]) {
         const x = catX + Math.round(h * offset)
-        pine(x, catY + 2 - Math.round(offset * h * 0.33), size * h, near, '#71333a')
+        pine(x, catY + 2 - Math.round(offset * h * 0.33), size * h, near, snow ? '#b8d2fa' : skyColors ? '#524f77' : '#71333a')
       }
       for (let x = 0; x < left + h * 0.23; x++) {
         const y = Math.round(h - h * 0.038 + (x - left) * 0.32 + noise(x, 15, 301) * 5)
@@ -381,7 +422,7 @@
         const y = rockTop(x) + (x < leading ? 4 : 0)
         box(near, x, y, 1, h - y)
         if (x < catX + 18) {
-          box(x < catX ? '#ff9046' : '#884035', x, y, 1, rng() > 0.65 ? 2 : 1)
+          box(snow ? '#b6cefa' : x < catX ? '#ff9046' : '#884035', x, y, 1, rng() > 0.65 ? 2 : 1)
           if (rng() > 0.3) box('#703037', x, y + 2, 1, Math.round(rng() * 3))
         }
         for (let j = 0; j < 3; j++) {
@@ -410,6 +451,8 @@
           if (rng() > 0.5) box(rng() > 0.55 ? '#ffc26b' : '#de4f2a', x - 1, y - size - 1)
         }
       }
+    }
+    if (!game && !immersive) {
       const veil = ctx.createLinearGradient(0, 0, w, 0)
       if (!compact) {
         const shade = day
@@ -424,40 +467,57 @@
       top.addColorStop(compact ? 0.47 : 0.43, bg + '00')
       box(top, 0, 0, w, h)
     }
-    return { layer, w, h, stars, lights, sun, water, radius, catX, catY, game, day, compact, deep }
+    scene.treetops = treetops
+    scene.stars = stars.filter(({x,y}) => y < treetops[x] && ridge.every(profile => y < profile[x] - 3))
+    scene.lights = lights
+    scene.shimmer = reflection?.[1] || (deep ? '#ffc1ea' : '#ffca72')
+    return scene
+  }
+
+  function meteor(ctx,x,y,age,scale) {
+    for (let i = 0; i < 32; i++) {
+      const k = age - i * .011
+      ctx.globalAlpha = clamp(Math.min(k * 4, (1.12 - k) * 2.5) * (1 - i / 32))
+      paint(ctx, i < 5 ? '#fff3cc' : '#ff995e', x - k * .36 * scale, y + k * .167 * scale)
+    }
+    ctx.globalAlpha = 1
   }
 
   function animate(ctx, scene, time, hover = false) {
-    const { stars, w, h, lights, day, deep, compact, sun, water, radius, catX, catY, game } = scene
+    const { stars, w, h, lights, day, compact, sun, water, radius, catX, catY, game, immersive, weather } = scene
+    if (!game) {
+      for (let y = water + 1; y < h; y++) {
+        const f = (y - water) / (h - water)
+        const dx = Math.round((.65 + f * 1.45) * Math.sin(time * 2.08 + y * 1.94 + Math.sin(y + time * .7)))
+        if (!dx) continue
+        const x = Math.max(4, Math.round(sun - radius * (1.54 - f * .66)))
+        const end = Math.min(w - 4, catX - Math.round(h * .16) - 5, sun + Math.round(radius * 1.41))
+        if (end > x) ctx.drawImage(scene.layer, x, y, end - x, 1, x + dx, y, end - x, 1)
+      }
+    }
     for (const {x, y, a, color, p, size} of stars) {
-      const mask = !game && (compact ? y < h * 0.44 : x < w * 0.45 && y > 30 && y < h * 0.78)
-      const top = !game && y < 30
+      const mask = !game && !immersive && (compact ? y < h * 0.44 : x < w * 0.45 && y > 30 && y < h * 0.78)
+      const top = !game && !immersive && y < 30
       ctx.globalAlpha = a * (mask ? 0.22 : top ? 0.45 : 0.81) * (0.74 + 0.26 * Math.sin(time * 1.7 + p))
       if (size) star(ctx, x, y, size, color)
       else paint(ctx, color, x, y)
     }
     ctx.globalAlpha = 1
-    if (!day && !game) {
+    if (!day && !game && (weather === 'clear' || weather === 'aurora')) {
       for (const [dx, dy, s] of [[-0.43,0.281,2],[-0.21,0.175,1],[0.28,0.265,2],[0.15,0.385,1],[-0.32,0.448,1]]) {
         const x = Math.round(sun + dx * h)
         const y = Math.round(dy * h)
-        if (compact && y < h * 0.45) continue
+        if (compact && !immersive && y < h * 0.45) continue
         const warm = s === 2 ? '#ffab66' : '#ffdbad'
         ctx.globalAlpha = 0.8 + Math.cos(time * 2 + dx * 19) * 0.2
         haze(ctx, x, y, s * 4, s * 4, [[0,'#ff9e502e'],[1,'#ff914000']])
         star(ctx, x, y, s, warm)
       }
       const t = (time + 0.56) % 11.3
-      if (t < 1.38) {
-        for (let i = 0; i < 32; i++) {
-          const k = t - i * 0.011
-          const x = Math.round(sun + (0.19 - k * 0.36) * h)
-          const y = Math.round(h * (compact ? 0.37 : 0.165) + k * 0.167 * h)
-          ctx.globalAlpha = clamp(Math.min(k * 3, (1.12 - k) * 2.5) * (1 - i / 32))
-          paint(ctx, i < 5 ? '#ffe4a5' : '#fa875b', x, y)
-        }
-      }
+      if (t < 1.46) meteor(ctx,sun + .19 * h,h * (compact && !immersive ? .37 : .165),t,h)
     }
+    ctx.globalAlpha = 1
+    if (!game || weather === 'aurora') Weather.animate(ctx,scene,time)
     for (const [x,y,p] of lights) {
       ctx.globalAlpha = 0.5 + 0.4 * Math.sin(p + time * 2)
       paint(ctx, '#fff3a4', x, y)
@@ -466,14 +526,16 @@
       const y = water + Math.round((h - water - 2) * ((i * 0.368) % 1))
       const x = sun + Math.round((Math.sin(i * 4.83) * 1.27 + Math.sin(i + time * 1.3) * 0.18) * radius)
       ctx.globalAlpha = 0.14 + 0.68 * ((Math.cos(i + time * 2.4) + 1) / 2) ** 3
-      if (x < catX - h * 0.18 || game || y < catY) paint(ctx, deep ? '#ffc1ea' : '#ffca72', x, y, 1 + i % 6)
+      if (x < catX - h * 0.18 || game || y < catY) paint(ctx, scene.shimmer, x, y, 1 + i % 6)
     }
     ctx.globalAlpha = 1
     if (game) return
     cat(ctx, catX, catY, time)
+    Weather.accessory(ctx,scene,time)
     if (hover) {
-      sprite(ctx, ['.aa.aa.', 'awaaaaa','aaaaaaa','.aaaaa.','..aaa..','...a...'], fur, catX - 12, catY - 39 + Math.round(Math.sin(time * 3)))
+      sprite(ctx, ['.aa.aa.', 'awaaaaa','aaaaaaa','.aaaaa.','..aaa..','...a...'], fur, catX - 12, catY - (weather === 'rain' ? 51 : 41) + Math.round(Math.sin(time * 3)))
     }
+    if (weather === 'rain' || weather === 'snow') return
     for (let i = 0; i < 23; i++) {
       const t = time * (0.42 + i % 3 * 0.25)
       const x = Math.round(catX + h * Math.sin(9.6 * i) * 0.34 + Math.sin(t + i * 3) * 3)
@@ -484,60 +546,6 @@
     }
     ctx.globalAlpha = 1
   }
-  window.Art = { landscape, animate, sprite, star, paint, random, clamp, makeLayer, haze }
+  window.Art = { landscape, animate, meteor, sprite, star, paint, random, clamp, makeLayer, haze }
 
-  const backdrop = document.getElementById('scene')
-  const glints = document.getElementById('lights')
-  const spot = document.getElementById('lake-cat')
-  const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const mobile = matchMedia('(max-width: 760px)')
-  let scene, focused = false, inView = true, frame, previous = 0
-
-  function render(now) {
-    frame = null
-    if (!scene || !inView || document.hidden || document.querySelector('dialog[open]')) return
-    if (now - previous > 64 || !now) {
-      previous = now
-      const ctx = glints.getContext('2d')
-      ctx.clearRect(0, 0, scene.w, scene.h)
-      animate(ctx, scene, motion.matches ? 0 : now / 1000, focused)
-    }
-    if (!motion.matches) frame = requestAnimationFrame(render)
-  }
-  function restart() {
-    cancelAnimationFrame(frame)
-    render(0)
-  }
-  function resize() {
-    const width = backdrop.clientWidth
-    const height = backdrop.clientHeight
-    if (!width || !height) return
-    const compact = mobile.matches
-    const day = document.documentElement.dataset.theme === 'day'
-    const scale = compact ? Math.min(2.9, Math.max(1.93, width / 190)) : Math.min(3.7, Math.max(2, height / 204))
-    const w = Math.round(width / scale)
-    const h = Math.round(height / scale)
-    if (scene?.w === w && scene.h === h && scene.day === day && scene.compact === compact) return
-    scene = landscape(w, h, { day, compact })
-    backdrop.width = glints.width = w
-    backdrop.height = glints.height = h
-    backdrop.getContext('2d').drawImage(scene.layer, 0, 0)
-    spot.style.left = (scene.catX - 12) * width / w + 'px'
-    spot.style.bottom = (h - scene.catY - 3) * height / h + 'px'
-    spot.style.width = 32 * width / w + 'px'
-    spot.style.height = 34 * height / h + 'px'
-    restart()
-  }
-  resize()
-  new ResizeObserver(resize).observe(backdrop)
-  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; restart() }).observe(backdrop)
-  new MutationObserver(resize).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-  for (const panel of document.querySelectorAll('dialog')) {
-    new MutationObserver(restart).observe(panel, { attributes: true, attributeFilter: ['open'] })
-  }
-  document.addEventListener('visibilitychange', restart)
-  motion.addEventListener('change', restart)
-  mobile.addEventListener('change', resize)
-  spot.addEventListener('pointerenter', () => { focused = true; restart() })
-  spot.addEventListener('pointerleave', () => { focused = false; restart() })
 })()

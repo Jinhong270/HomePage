@@ -1,7 +1,8 @@
 (() => {
   I18n.start()
+  Scene.start()
   const { t, number, clock, day, ago } = I18n
-  const compactLabels = matchMedia('(max-width: 500px), (min-width: 621px) and (max-width: 910px)')
+  const compactLabels = matchMedia('(max-width: 540px), (min-width: 761px) and (max-width: 1120px)')
   const $ = id => document.getElementById(id)
   const create = (tag, text, cls) => {
     const el = document.createElement(tag)
@@ -172,6 +173,102 @@
   const count = $('repo-count')
   const list = $('repos')
   const consolePanel = $('terminal-panel')
+  const expanded = new Set()
+  const saved = new Set()
+  const savedKey = 'jh.saved.' + Hub.login
+  let onlySaved = false
+  try {
+    const names = JSON.parse(localStorage.getItem(savedKey))
+    if (Array.isArray(names)) for (const name of names) if (typeof name === 'string') saved.add(name)
+  } catch {}
+
+  function updateSaved() {
+    const total = repos?.filter(repo => saved.has(repo.name)).length
+    $('saved').setAttribute('aria-pressed',String(onlySaved))
+    $('saved-count').textContent = total ? number(total) : ''
+  }
+
+  function savedButton(repo, btn) {
+    const active = saved.has(repo.name)
+    btn.setAttribute('aria-pressed',String(active))
+    btn.title = t(active ? 'repos.unsave' : 'repos.save',{name:repo.name})
+    btn.setAttribute('aria-label', btn.title)
+  }
+
+  function toggleSaved(repo, btn) {
+    if (saved.has(repo.name)) saved.delete(repo.name)
+    else saved.add(repo.name)
+    try { localStorage.setItem(savedKey, JSON.stringify([...saved])) } catch {}
+    if (onlySaved) {
+      const index = [...list.querySelectorAll('.save-repo')].indexOf(btn)
+      filter(false)
+      const buttons = list.querySelectorAll('.save-repo')
+      const next = buttons[index] || buttons[index-1] || $('saved')
+      next.focus({ preventScroll:true })
+    } else {
+      updateSaved()
+      savedButton(repo,btn)
+    }
+  }
+
+  function repoDetails(repo, box) {
+    const facts = create('div',null,'repo-facts')
+    if (repo.default_branch) {
+      const branch = create('span')
+      branch.title = t('repos.branch')
+      branch.append(icon('branch'),create('span',t('repos.branch') + ' ','sr-only'),repo.default_branch)
+      facts.append(branch)
+    }
+    if (repo.license && repo.license !== 'NOASSERTION') facts.append(create('span',t('repos.license') + ' · ' + repo.license))
+    if (repo.fork) facts.append(create('span',t('repos.forked')))
+    if (repo.archived) facts.append(create('span',t('repos.archived')))
+    if (repo.updated_at) facts.append(create('span',t('repos.updatedAt',{date:day(repo.updated_at),time:clock(repo.updated_at)})))
+    if (facts.childElementCount) box.append(facts)
+    if (repo.topics.length) {
+      const topics = create('div',null,'repo-topics')
+      for (const topic of repo.topics) {
+        const btn = action('#' + topic, () => {
+          search.value = topic
+          filter()
+          search.focus()
+        })
+        btn.title = t('repos.topic',{topic})
+        topics.append(btn)
+      }
+      box.append(topics)
+    }
+    const clone = create('div',null,'clone')
+    const command = create('input')
+    command.value = 'git clone ' + repo.html_url + '.git'
+    command.readOnly = true
+    command.setAttribute('aria-label',t('repos.clone',{name:repo.name}))
+    command.addEventListener('click',() => command.select())
+    const status = create('span',null,'sr-only')
+    status.setAttribute('role','status')
+    let reset
+    const copy = action(null,async () => {
+      clearTimeout(reset)
+      try {
+        await navigator.clipboard.writeText(command.value)
+        copy.replaceChildren(icon('check'),t('repos.copied'))
+        status.className = 'sr-only'
+        status.textContent = t('repos.copied')
+        reset = setTimeout(() => {
+          copy.replaceChildren(icon('copy'),t('repos.copy'))
+          status.textContent = ''
+        },1800)
+      } catch {
+        copy.replaceChildren(icon('copy'),t('repos.copy'))
+        command.focus()
+        command.select()
+        status.className = 'manual'
+        status.textContent = t('repos.manual')
+      }
+    })
+    copy.append(icon('copy'),t('repos.copy'))
+    clone.append(command,copy)
+    box.append(clone,status)
+  }
 
   function showProfile(data) {
     const details = $('details')
@@ -192,6 +289,7 @@
 
   function repoRow(repo) {
     const li = create('li')
+    li.dataset.name = repo.name
     const row = link(repo.html_url)
     row.className = 'repo'
     const main = create('div', null, 'repo-main')
@@ -218,7 +316,32 @@
       time.title = t('repos.updatedAt', {date:day(repo.updated_at), time:clock(repo.updated_at)})
     }
     row.append(main, lang, measure('star', repo.stargazers_count, 'repos.starCount'), measure('fork', repo.forks_count, 'repos.forkCount'), time)
-    li.append(row)
+    const line = create('div',null,'repo-line')
+    const bookmark = action(null,() => toggleSaved(repo,bookmark))
+    bookmark.className = 'icon-btn save-repo'
+    bookmark.append(icon('bookmark'))
+    savedButton(repo,bookmark)
+    const box = create('div',null,'repo-details')
+    box.id = 'details-' + repo.name
+    const toggle = action(null,() => {
+      if (expanded.has(repo.name)) expanded.delete(repo.name)
+      else expanded.add(repo.name)
+      display()
+    })
+    toggle.className = 'icon-btn show-repo'
+    toggle.setAttribute('aria-controls',box.id)
+    toggle.append(icon('down'))
+    function display() {
+      const open = expanded.has(repo.name)
+      toggle.setAttribute('aria-expanded',String(open))
+      toggle.title = t(open ? 'repos.collapse' : 'repos.details',{name:repo.name})
+      toggle.setAttribute('aria-label',toggle.title)
+      box.hidden = !open
+      if (open && !box.childElementCount) repoDetails(repo,box)
+    }
+    display()
+    line.append(row,bookmark,toggle)
+    li.append(line,box)
     return li
   }
 
@@ -226,25 +349,32 @@
     if (reset) limit = 10
     $('language-label').textContent = compactLabels.matches && !language.value ? t('repos.allShort') : language.selectedOptions[0].textContent
     $('sort-label').textContent = compactLabels.matches && order.value === 'updated' ? t('repos.updatedShort') : order.selectedOptions[0].textContent
+    updateSaved()
     if (!repos) return
-    const results = Hub.select(repos, search.value, language.value, order.value)
+    const results = Hub.select(repos, search.value, language.value, order.value, onlySaved ? saved : null)
     count.textContent = number(results.length)
     $('filter-result').textContent = t('repos.found', {count:results.length})
     $('more').hidden = limit >= results.length
     const items = results.slice(0, limit).map(repoRow)
     if (items.length === 0) {
-      const empty = create('li', t(repos.length ? 'repos.noMatches' : 'repos.empty'), 'empty')
+      const unsaved = onlySaved && !repos.some(repo => saved.has(repo.name))
+      const empty = create('li', t(!repos.length ? 'repos.empty' : unsaved ? 'repos.savedEmpty' : 'repos.noMatches'), 'empty')
       if (repos.length) empty.append(action(t('repos.clear'), () => {
+        onlySaved = false
         search.value = language.value = ''
         filter()
         search.focus()
       }))
       items.push(empty)
     }
+    const focus = document.activeElement
+    const parent = focus.closest('#repos li[data-name]')
+    const index = parent ? [...parent.querySelectorAll('button,a,input')].indexOf(focus) : -1
     list.replaceChildren(...items)
+    if (index !== -1) items.find(item => item.dataset.name === parent.dataset.name)?.querySelectorAll('button,a,input')[index]?.focus({preventScroll:true})
   }
   function showRepos(data) {
-    list.ariaBusy = 'false'
+    list.ariaBusy = String(busy)
     if (!data) {
       const empty = create('li', t('repos.unavailable'), 'empty')
       empty.append(link(Hub.url + '?tab=repositories', t('repos.viewAll')))
@@ -313,6 +443,10 @@
   }
 
   $('year').textContent = new Date().getFullYear()
+  $('saved').addEventListener('click', () => {
+    onlySaved = !onlySaved
+    filter()
+  })
   $('sync').addEventListener('click', sync)
   $('more').addEventListener('click', () => {
     const start = limit
@@ -341,7 +475,11 @@
     filter(false)
   })
   searchHint()
-  filter(false)
+  user = Hub.cached('profile').data || undefined
+  repos = Hub.cached('repos').data || undefined
+  if (user) showProfile(user)
+  if (repos) showRepos(repos)
+  else filter(false)
   sync()
 
   function theme(toggle = false) {
@@ -375,7 +513,7 @@
   const touch = matchMedia('(pointer: coarse)')
   const history = []
   let cursor = 0, initialView = false
-  const commands = ['whoami', 'repos', 'play', 'theme', 'clear', 'exit', 'help']
+  const commands = ['whoami', 'repos', 'find', 'saved', 'play', 'daily', 'weather', 'view', 'theme', 'clear', 'exit', 'help']
   function write(...children) {
     const line = create('p')
     line.append(...children)
@@ -428,14 +566,17 @@
     }
   }
   function run(text) {
-    const command = text.trim().toLowerCase()
+    const line = text.trim()
     input.value = ''
-    if (!command) return
+    if (!line) return
     initialView = false
-    if (command !== history.at(-1)) history.push(command)
+    if (line !== history.at(-1)) history.push(line)
     if (history.length > 40) history.shift()
     cursor = history.length
-    write(create('strong', '❯ '), create('b', text.trim()))
+    write(create('strong', '❯ '), create('b', line))
+    const word = line.split(/\s/,1)[0].toLowerCase()
+    const argument = line.slice(word.length).trim()
+    const command = argument && !['find','weather'].includes(word) ? '' : word
     switch (command) {
       case 'help':
         write(commands.map(word => word.padEnd(9) + t('terminal.' + word)).join('\n'))
@@ -443,14 +584,41 @@
       case 'whoami':
         about()
         break
+      case 'find':
+        if (!argument) {
+          write(t('terminal.find'))
+          break
+        }
+        consolePanel.close()
+        search.value = argument
+        language.value = ''
+        onlySaved = false
+        filter()
+        search.focus({preventScroll:true})
+        search.scrollIntoView({block:'center'})
+        return
       case 'repos':
+      case 'saved':
         if (!repos) write(t(busy ? 'repos.loading' : 'repos.unavailable'))
         else if (repos.length === 0) write(t('repos.empty'))
-        else write(...Hub.select(repos).flatMap(r => [link(r.html_url, r.name), '   ' + (r.language || t('repos.unlabeled')) + '\n']))
+        else {
+          const results = Hub.select(repos,'','','updated',command === 'saved' ? saved : null)
+          if (!results.length) write(t('repos.savedEmpty'))
+          else write(...results.flatMap(r => [link(r.html_url, r.name), '   ' + (r.language || t('repos.unlabeled')) + '\n']))
+        }
         break
-      case 'play':
+      case 'weather':
+        if (!Scene.select(argument.toLowerCase())) write(t('terminal.weather'))
+        else write(Scene.current)
+        break
+      case 'view':
         consolePanel.close()
-        StarLake.open()
+        Scene.expand()
+        return
+      case 'play':
+      case 'daily':
+        consolePanel.close()
+        StarLake.open(command === 'daily' ? 'daily' : 'classic')
         return
       case 'theme':
         theme(true)
@@ -485,7 +653,7 @@
     renderAbout()
   }
   $('open-terminal').addEventListener('click', openTerminal)
-  for (const word of ['whoami','repos','play','theme','help','clear']) {
+  for (const word of ['whoami','repos','saved','play','daily','view','theme','help','clear']) {
     const btn = action(word, () => run(word))
     btn.dataset.i18nTitle = 'terminal.' + word
     btn.title = t(btn.dataset.i18nTitle)

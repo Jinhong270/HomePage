@@ -1,17 +1,25 @@
 (() => {
   const clamp = (n, a, b) => Math.max(a, Math.min(n, b))
-  const duration = 60
   const capacity = 5
+  const route = day => {
+    let seed = Number(day.replaceAll('-',''))
+    return () => (seed = Math.imul(1664525,seed) + 1013904223 >>> 0) / 4294967296
+  }
 
   class Voyage {
     constructor(width, height, rng = Math.random) {
-      this.random = rng
+      this.rng = rng
       this.w = width
       this.h = height
       this.reset()
     }
 
-    reset() {
+    reset(mode = 'classic', date = new Date()) {
+      this.daily = mode === 'daily'
+      this.mode = this.daily ? 'daily' : 'classic'
+      this.date = date.toISOString().slice(0,10)
+      this.random = this.daily ? route(this.date) : this.rng
+      this.duration = this.daily ? 45 : 60
       this.x = this.w / 2
       this.vx = 0
       this.facing = -1
@@ -19,6 +27,9 @@
       this.score = 0
       this.time = 0
       this.combo = 0
+      this.stars = 0
+      this.streak = 0
+      this.waves = 0
       this.lives = 3
       this.charge = 0
       this.immune = 0
@@ -30,10 +41,11 @@
       this.state = 'ready'
       this.turn = 0
       this.meteors = 0
+      this.previousX = null
     }
 
     get y() { return Math.round(this.h * 0.867) }
-    get remaining() { return Math.ceil(Math.max(0, duration - this.time)) }
+    get remaining() { return Math.ceil(Math.max(0, this.duration - this.time)) }
     get charged() { return this.charge === capacity }
     get multiplier() { return Math.min(3, 1 + Math.floor(Math.max(0, this.combo - 1) / 5)) }
     get radius() { return Math.min(19, Math.max(14, this.w * 0.057)) }
@@ -48,6 +60,7 @@
         item.vy *= sy
       }
       this.origin *= sx
+      if (this.previousX !== null) this.previousX *= sx
       this.w = width
       this.h = height
       this.x = clamp(this.x * sx, 19, width - 19)
@@ -55,8 +68,8 @@
       this.vx = 0
     }
 
-    start() {
-      this.reset()
+    start(mode = this.mode, date) {
+      this.reset(mode,date)
       this.state = 'playing'
     }
 
@@ -78,6 +91,7 @@
     pulse() {
       if (this.state !== 'playing' || !this.charged) return false
       this.charge = 0
+      this.waves++
       this.wave = 1
       this.origin = this.x
       this.immune = Math.max(1.05, this.immune)
@@ -92,22 +106,24 @@
     }
 
     spawn() {
-      const t = this.time / duration
+      const progress = this.time / this.duration
+      const t = this.daily ? .26 + .74 * progress : progress
       const slot = ++this.turn
       const rock = slot > 4 && (t < .36 ? slot % 4 === 0 : slot % 3 === 0)
       const vy = (this.y + 8) / (2.92 - 1.43 * t + this.random() * .37)
       const vx = this.w * (this.random() - .5) * (.04 + t * .093)
       const inset = this.radius + 3
       let x = slot === 1 ? this.w * .5 : inset + this.random() * (this.w - 2 * inset)
-      const previous = this.drops.at(-1)
-      if (previous && Math.abs(x - previous.x) < this.w * .17) {
+      const previous = this.daily ? this.previousX : this.drops.at(-1)?.x
+      if (previous != null && Math.abs(x - previous) < this.w * .17) {
         x = clamp(x + (x < this.w / 2 ? 1 : -1) * this.w * .26, inset, this.w - inset)
       }
       if (slot < 5) x = this.w * [.5,.5,.32,.51,.69][slot]
-      const aimed = rock && ++this.meteors % 4 === 1
+      this.previousX = x
+      const aimed = rock && !this.daily && ++this.meteors % 4 === 1
       const type = rock ? (this.wave > 0 ? 'comet' : 'rock') : 'star'
       this.drops.push({ type, x: aimed ? this.x : x, y: -8, vx: aimed || slot < 5 ? 0 : vx, vy, seed: this.random() * 8 })
-      this.next = .92 - .46 * t + this.random() * .18
+      this.next = (.92 - .46 * t + this.random() * .18) * (this.daily ? .87 : 1)
     }
 
     collect(item) {
@@ -121,6 +137,8 @@
         return
       }
       this.combo++
+      this.stars++
+      this.streak = Math.max(this.streak,this.combo)
       const points = (item.type === 'comet' ? 20 : 10) * this.multiplier
       this.score += points
       this.signal(item.type, item.x, this.y - 15, points)
@@ -129,11 +147,11 @@
 
     step(dt, direction = 0) {
       if (this.state !== 'playing') return
-      this.time = Math.min(duration, this.time + dt)
+      this.time = Math.min(this.duration, this.time + dt)
       this.immune = Math.max(0, this.immune - dt)
       this.wave = Math.max(0, this.wave - dt)
       this.next -= dt
-      if (this.next <= 0 && this.time < duration - 1.56) this.spawn()
+      if (this.next <= 0 && this.time < this.duration - 1.56) this.spawn()
       if (direction) this.target = null
       const desired = this.target == null
         ? clamp(direction, -1, 1) * this.speed
@@ -168,7 +186,7 @@
           this.drops.splice(i, 1)
         }
       }
-      if (this.lives === 0 || this.time >= duration) {
+      if (this.lives === 0 || this.time >= this.duration) {
         this.state = this.lives === 0 ? 'lost' : 'finished'
         this.signal(this.state)
       }

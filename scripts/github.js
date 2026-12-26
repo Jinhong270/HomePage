@@ -34,7 +34,9 @@
         html_url: url + '/' + encodeURIComponent(item.name),
         description: text(item.description),
         language: text(item.language),
-        topics: Array.isArray(item.topics) ? item.topics.map(text) : [],
+        topics: Array.isArray(item.topics) ? item.topics.map(text).filter(Boolean) : [],
+        default_branch: text(item.default_branch),
+        license: text(item.license?.spdx_id) || text(item.license),
         updated_at: updated || pushed || validDate(item.created_at),
         stargazers_count: count(item.stargazers_count),
         forks_count: count(item.forks_count),
@@ -76,8 +78,20 @@
     return repositories(all)
   }
 
+  const cacheKey = kind => 'jh.github.v1.' + login + '.' + kind
+
+  function cached(kind) {
+    try {
+      const previous = JSON.parse(localStorage.getItem(cacheKey(kind)))
+      if (previous?.at > Date.now() - 48 * 3600000 && previous.at <= Date.now()) {
+        const sanitize = kind === 'profile' ? profile : repositories
+        return { at: previous.at, data: sanitize(previous.data) }
+      }
+    } catch {}
+    return { data: null }
+  }
+
   async function load(kind) {
-    const key = 'jh.github.v1.' + login + '.' + kind
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 14500)
     try {
@@ -85,25 +99,19 @@
         ? profile(await request('', controller.signal))
         : await fetchRepos(controller.signal)
       const current = { at: Date.now(), data }
-      try { localStorage.setItem(key, JSON.stringify(current)) } catch {}
+      try { localStorage.setItem(cacheKey(kind), JSON.stringify(current)) } catch {}
       return current
     } catch (error) {
-      try {
-        const previous = JSON.parse(localStorage.getItem(key))
-        if (previous?.at > Date.now() - 48 * 3600000 && previous.at <= Date.now()) {
-          const sanitize = kind === 'profile' ? profile : repositories
-          return { at: previous.at, data: sanitize(previous.data), error }
-        }
-      } catch {}
-      return { data: null, error }
+      return { ...cached(kind), error }
     } finally {
       clearTimeout(timer)
     }
   }
 
-  function select(list, term = '', language = '', sort = 'updated') {
+  function select(list, term = '', language = '', sort = 'updated', saved = null) {
     const q = term.trim().toLowerCase()
     const results = list.filter(repo => {
+      if (saved && !saved.has(repo.name)) return false
       if (language && language !== (repo.language || '-')) return false
       if (!q) return true
       return [repo.name, repo.description, repo.language, ...repo.topics].join(' ').toLowerCase().includes(q)
@@ -124,5 +132,5 @@
     return [...totals.entries()].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   }
 
-  globalThis.Hub = Object.freeze({ login, url, profile, repositories, load, select, languages })
+  globalThis.Hub = Object.freeze({ login, url, profile, repositories, load, cached, select, languages })
 })()

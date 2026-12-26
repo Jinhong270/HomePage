@@ -14,7 +14,13 @@
   <script defer src="./i18n/index.js"></script>
   <script defer src="./i18n/en.js"></script>
   <script defer src="./i18n/zh-CN.js"></script>
+  <script defer src="./i18n/zh-TW.js"></script>
+  <script defer src="./i18n/ja.js"></script>
+  <script defer src="./i18n/ko.js"></script>
+  <script defer src="./i18n/es.js"></script>
+  <script defer src="./scripts/weather.js"></script>
   <script defer src="./scripts/landscape.js"></script>
+  <script defer src="./scripts/scene.js"></script>
   <script defer src="./scripts/github.js"></script>
   <script defer src="./scripts/voyage.js"></script>
   <script defer src="./scripts/game.js"></script>
@@ -45,20 +51,26 @@
     <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9-1h7"/></symbol>
     <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="m7 4 12 8-12 8Z"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5L5 21Z"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M6 8.5v7M18 8.5c0 6-8 1-10.5 7.5"/></symbol>
     <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
     <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13 1 6 5m0-5-6 5"/></symbol>
   </svg>
   <a href="#repositories" class="skip" data-i18n="nav.skip"></a>
   <main>
     <div class="hero" id="home">
-      <div class="sky" aria-hidden="true"><canvas id="scene"></canvas><canvas id="lights"></canvas></div>
+      <div class="sky" aria-hidden="true"><canvas id="scene"></canvas><canvas id="lights"></canvas><canvas id="fade" hidden></canvas></div>
       <header class="wrap mast">
         <a class="brand" href="#home"><img src="./assets/cat.svg" width="37" height="31" alt="">Jinhong270</a>
         <nav data-i18n-aria-label="nav.main">
           <a href="#home" aria-keyshortcuts="H" aria-current="location"><kbd>[H]</kbd><span data-i18n="nav.home"></span></a>
           <a href="#repositories" aria-keyshortcuts="R"><kbd>[R]</kbd><span data-i18n="nav.repos"></span></a>
           <button data-play aria-keyshortcuts="G"><kbd>[G]</kbd><span data-i18n="nav.game"></span></button>
-          <button id="open-terminal" aria-keyshortcuts="T" data-i18n-title="nav.about"><kbd>[T]</kbd><span data-i18n="nav.terminal"></span></button>
+          <button id="open-terminal" aria-keyshortcuts="T" data-i18n-title="nav.about"><kbd>[T]</kbd><svg class="icon" aria-hidden="true"><use href="#terminal"/></svg><span data-i18n="nav.terminal"></span></button>
         </nav>
         <label class="locale">
           <svg class="icon" aria-hidden="true"><use href="#globe"/></svg>
@@ -80,6 +92,19 @@
         </div>
       </section>
       <button id="lake-cat" data-i18n-aria-label="profile.cat" data-play data-i18n-title="game.title" tabindex="-1"></button>
+      <div class="scene-tools wrap">
+        <div id="scene-controls" role="group" data-i18n-aria-label="scene.title">
+          <button id="weather" aria-expanded="false" aria-controls="weather-menu" aria-keyshortcuts="W" data-i18n-title="scene.choose">
+            <canvas width="18" height="16" id="weather-icon" aria-hidden="true"></canvas>
+            <span id="weather-name"></span>
+            <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+          </button>
+          <button id="motion" class="icon-btn" aria-keyshortcuts="P"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg></button>
+          <button id="scene-view" class="icon-btn" aria-keyshortcuts="V"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button>
+          <button id="save-scene" class="icon-btn" hidden data-i18n-aria-label="scene.save" data-i18n-title="scene.save"><svg class="icon" aria-hidden="true"><use href="#download"/></svg></button>
+          <div id="weather-menu" role="group" data-i18n-aria-label="scene.choose" hidden></div>
+        </div>
+      </div>
     </div>
     <section class="wrap repositories" id="repositories" aria-labelledby="repo-title">
       <div class="repo-head">
@@ -89,6 +114,10 @@
           </svg>
           <span data-i18n="repos.title"></span><span id="repo-count"></span>
         </h2>
+        <button id="saved" aria-pressed="false" data-i18n-title="repos.savedHint">
+          <svg class="icon" aria-hidden="true"><use href="#bookmark"/></svg>
+          <span data-i18n="repos.saved"></span><span id="saved-count"></span>
+        </button>
         <div class="tools">
           <label class="search-box">
             <svg class="icon" aria-hidden="true"><use href="#search-icon"/></svg>
@@ -122,6 +151,11 @@
     <span>© <span id="year"></span> Jinhong270</span>
     <div class="sync"><span id="freshness"></span><button id="sync" class="icon-btn" data-i18n-aria-label="sync.refresh" data-i18n-title="sync.refresh"><svg class="icon" aria-hidden="true"><use href="#refresh"/></svg></button></div>
   </footer>
+  <dialog id="viewer" data-i18n-aria-label="scene.title">
+    <p id="scene-hint" data-i18n="scene.hint"></p>
+    <button class="icon-btn" data-close data-i18n-aria-label="scene.close" data-i18n-title="scene.close" autofocus><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button>
+    <p class="sr-only" role="status" id="scene-info"></p>
+  </dialog>
   <dialog id="terminal-panel" aria-labelledby="console-title">
     <div class="bar">
       <h2 id="console-title"><svg class="icon" aria-hidden="true"><use href="#terminal"/></svg><span data-i18n="terminal.title"></span></h2>
@@ -153,9 +187,14 @@
       </div>
       <div id="intermission">
         <div class="instructions">
+          <div id="modes" role="group" data-i18n-aria-label="game.mode">
+            <button data-mode="classic" aria-pressed="true" data-i18n="game.classic"></button>
+            <button data-mode="daily" aria-pressed="false" data-i18n="game.daily"></button>
+          </div>
           <p id="best"></p>
           <h3 id="stage-title"></h3>
           <p id="stage-tip"></p>
+          <p id="round-stats" hidden></p>
           <button id="start" class="btn primary" autofocus data-i18n="game.start"></button>
           <button id="restart" hidden data-i18n="game.restart"></button>
         </div>

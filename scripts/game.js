@@ -16,9 +16,12 @@
   const effects = []
   const { sprite, clamp, paint, haze, star } = Art
   let night, frame, last, accumulated, dragging, hudState, sceneTime = 0, best = 0, audio, soundOn = false
+  let daily = { date:'', score:0 }
   try {
     best = Math.max(0, Number(localStorage.getItem('jh.lake.high')) || 0)
     soundOn = localStorage.getItem('jh.lake.audio') === 'on'
+    const result = JSON.parse(localStorage.getItem('jh.lake.daily'))
+    if (typeof result?.date === 'string' && Number.isSafeInteger(result.score) && result.score >= 0) daily = result
   } catch {}
 
   function audioReady() {
@@ -95,6 +98,16 @@
     const dir = flip ? -1 : 1
     const flashing = game.immune > 0 && !game.wave && game.state === 'playing' && !motion.matches
     const w = Math.round(game.radius)
+    const speed = Math.min(1, Math.abs(game.vx) / game.speed)
+    if (speed > .08 && !motion.matches) {
+      for (let i = 0; i < 12; i++) {
+        const age = (t * 2 + i / 12) % 1
+        ctx.globalAlpha = (1 - age) * speed
+        const dx = dir * (w - 4 + age * speed * 34)
+        paint(ctx,'#e5e8ff',x + dx,y + 3 + i % 4 - Math.sin(age * Math.PI) * (i % 3 + 1) * 2,2 + i % 3)
+      }
+      ctx.globalAlpha = 1
+    }
     if (game.charged) haze(ctx, x, y - 7, 31, 23, [[0,'#ffc95f90'],[1,'#ffc95f00']])
     for (let i = 0; i < 4; i++) {
       const offset = Math.round(Math.sin(i * 2 + t * 3) * 4)
@@ -241,19 +254,30 @@
     game.target = null
   }
 
-  function updateStage() {
+  function updateStage(focus = true) {
     const { state,score } = game
     const playing = state === 'playing', paused = state === 'paused'
-    const record = score > best && ['lost','finished'].includes(state)
+    const ended = state === 'lost' || state === 'finished'
+    const high = game.daily ? (daily.date === game.date ? daily.score : 0) : best
+    const record = ended && score > high
     if (record) {
-      best = score
-      try { localStorage.setItem('jh.lake.high',String(score)) } catch {}
+      if (game.daily) {
+        daily = { date:game.date, score }
+        try { localStorage.setItem('jh.lake.daily',JSON.stringify(daily)) } catch {}
+      } else {
+        best = score
+        try { localStorage.setItem('jh.lake.high',String(score)) } catch {}
+      }
     }
     resetControls()
     hud.hidden = !playing
     panel.hidden = playing
     pause.disabled = !playing && !paused
     $('restart').hidden = !paused
+    $('modes').hidden = playing || paused
+    for (const choice of $('modes').children) choice.setAttribute('aria-pressed',String(game.mode === choice.dataset.mode))
+    $('round-stats').hidden = !ended
+    if (ended) $('round-stats').textContent = t('game.stats',{stars:game.stars,streak:game.streak,waves:game.waves})
     updateButton(pause, paused ? 'play' : 'pause', t(paused ? 'game.resumeTimer' : 'game.pause'))
     pause.title = t(paused ? 'game.resume' : 'game.pause') + ' [P]'
     updateButton(sound, soundOn ? 'sound' : 'mute', t(soundOn ? 'game.soundOff' : 'game.soundOn'))
@@ -264,7 +288,7 @@
       return
     }
     const stages = {
-      ready: ['game.title', 'game.readyTip', 'game.start'],
+      ready: ['game.title', game.daily ? 'game.dailyTip' : 'game.readyTip', 'game.start'],
       paused: ['game.paused', 'game.pausedTip', 'game.resume'],
       lost: ['game.lost', 'game.lostTip', 'game.again'],
       finished: ['game.finished', 'game.finishedTip', 'game.again']
@@ -277,15 +301,23 @@
     })
     $('stage-title').textContent = title
     $('stage-tip').textContent = tip
-    $('game-info').textContent = title + ' ' + tip
-    $('best').textContent = t(record ? 'game.record' : 'game.best', {score:String(best).padStart(4,'0')})
+    $('game-info').textContent = title + ' ' + tip + (ended ? ' ' + $('round-stats').textContent : '')
+    $('best').textContent = t(record ? 'game.record' : game.daily ? 'game.dailyBest' : 'game.best', {
+      score:String(record ? score : high).padStart(4,'0'),date:game.date
+    })
     start.textContent = t(action)
-    start.focus({preventScroll:true})
+    if (focus) start.focus({preventScroll:true})
+  }
+
+  function schedule() {
+    cancelAnimationFrame(frame)
+    if (!modal.open || document.hidden) return
+    if (game.state === 'playing' || (game.state === 'ready' && !motion.matches)) frame = requestAnimationFrame(tick)
   }
 
   function tick(now) {
     if (!modal.open) return
-    const elapsed = Math.min(.08, (now - last) / 1000)
+    const elapsed = clamp((now - last) / 1000,0,.08)
     if (game.state === 'playing') {
       last = now
       sceneTime += elapsed
@@ -310,12 +342,12 @@
       if (game.state !== 'playing') updateStage()
       else updateHUD()
       draw()
-    } else if (!motion.matches && game.state !== 'paused' && elapsed > .06) {
+    } else if (!motion.matches && game.state === 'ready' && elapsed >= .033) {
       last = now
       sceneTime += elapsed
       draw()
     }
-    frame = requestAnimationFrame(tick)
+    schedule()
   }
 
   function resize() {
@@ -323,18 +355,19 @@
     if (!modal.open || !width || !height) return
     const scale = clamp(height / 244, 1.35, 2.4)
     const w = Math.round(width / scale), h = Math.round(height / scale)
-    if (night && w === canvas.width && h === canvas.height) return
+    const weather = game.daily ? 'aurora' : 'clear'
+    if (night?.weather === weather && w === canvas.width && h === canvas.height) return
     canvas.width = w
     canvas.height = h
-    night = Art.landscape(w,h,{game:true, deep:true})
+    night = Art.landscape(w,h,{game:true, deep:true,weather})
     game.resize(w,h)
     effects.length = 0
     draw()
   }
 
-  function open() {
+  function open(mode = 'classic') {
     if (modal.open) return
-    game.reset()
+    game.reset(mode)
     sceneTime = accumulated = 0
     effects.length = 0
     canvas.tabIndex = -1
@@ -343,8 +376,7 @@
     updateStage()
     draw()
     last = performance.now()
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(tick)
+    schedule()
   }
   function begin(restart = false) {
     audioReady()
@@ -357,11 +389,13 @@
     last = performance.now()
     updateStage()
     draw()
+    schedule()
   }
   function freeze() {
     if (game.state === 'playing') {
       game.pause()
       updateStage()
+      schedule()
     }
   }
   function togglePause() {
@@ -376,6 +410,15 @@
       canvas.focus({preventScroll:true})
     }
   }
+  for (const choice of $('modes').children) choice.addEventListener('click', () => {
+    if (choice.dataset.mode === game.mode) return
+    game.reset(choice.dataset.mode)
+    effects.length = 0
+    resize()
+    updateStage(false)
+    last = performance.now()
+    schedule()
+  })
   start.addEventListener('click', () => begin())
   pause.addEventListener('click',togglePause)
   $('restart').addEventListener('click', () => begin(true))
@@ -429,7 +472,14 @@
   })
   canvas.addEventListener('lostpointercapture', () => { dragging = null })
   window.addEventListener('blur',freeze)
-  document.addEventListener('visibilitychange', () => { if (document.hidden) freeze() })
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) freeze()
+    schedule()
+  })
+  motion.addEventListener('change',() => {
+    if (modal.open) draw()
+    schedule()
+  })
   new ResizeObserver(resize).observe(canvas)
   window.StarLake = { open }
 })()
