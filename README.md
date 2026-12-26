@@ -1,6 +1,6 @@
 # Jinhong270
 
-English
+[Visit the homepage](https://www.jh270.com/) · English
 
 A pixel art homepage for [@Jinhong270](https://github.com/Jinhong270) with an interactive lake, live GitHub repositories, a terminal, and an original game, **Star Lake Voyage**.
 
@@ -18,6 +18,7 @@ The first visit opens in English. The language selector also offers 简体中文
 
 | Shortcut | Action |
 | --- | --- |
+| `M` | Open the lake menu |
 | `H` | Return to the lake |
 | `R` | Browse public repositories |
 | `/` | Search names, descriptions, languages, and topics |
@@ -27,6 +28,17 @@ The first visit opens in English. The language selector also offers 简体中文
 | `P` | Pause or resume the lake animation or the current game |
 | `V` | Enter or leave the expanded lake view |
 | `Esc` | Close a menu or dialog |
+
+### Lake menu
+
+Use the four illustrated buttons below the lake, press **M**, or type `menu` in the terminal.
+
+- **Star trails** has five levels. Watch the stars and enter the sequence by tapping or pressing 1–6. Replay a pattern or reset to level one.
+- **Postcards** lets you pick a sky, change the light, and add a short message. Save a 1440 × 960 PNG with a UTC date stamp. The message stays on your device.
+- **Campfire** offers 1, 5, 15, 25 and 45 minute focus sessions. The tab title shows the countdown. With browser storage enabled, closing the menu or reloading the page keeps the timer running.
+- **Passport** tracks six stamps in this browser. Choose a stamp to jump to its activity.
+
+The public Site keeps the GitHub login and limits the profile fields and project descriptions shown. The source version displays the public fields described below.
 
 ### At the lake
 
@@ -57,6 +69,6 @@ The page can show a cached preview while it refreshes. It refreshes about every 
 
 ## Run
 
-The site uses HTML, CSS, JavaScript, and Canvas. It needs no build step, dependencies, or GitHub token. To host it, keep `index.html`, `styles.css`, `game.css`, `assets/`, `scripts/`, and `i18n/` together.
+The site uses HTML, CSS, JavaScript, and Canvas. It needs no build step, dependencies, or GitHub token. To host it, keep `index.html`, `styles.css`, `game.css`, `lake.css`, `assets/`, `scripts/`, and `i18n/` together.
 
 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) is distributed under the [SIL Open Font License 1.1](./assets/JetBrainsMono-OFL.txt).

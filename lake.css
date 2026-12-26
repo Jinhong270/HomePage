@@ -1,0 +1,209 @@
+#lake-menu { color: var(--accent) }
+#lake-menu svg { width: 1rem }
+nav { gap: clamp(1rem, 2.55vw, 3rem) }
+
+.lake-dock {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 1rem;
+  padding-top: 1.75rem;
+}
+[data-stop="trail"] { --tint: #ac91ff }
+[data-stop="card"] { --tint: #74bcff }
+[data-stop="fire"] { --tint: #ff9159 }
+[data-stop="book"] { --tint: #58d6b2 }
+.lake-dock button {
+  position: relative;
+  display: flex;
+  gap: clamp(.7rem,1.2vw,1.25rem);
+  align-items: center;
+  text-align: left;
+  padding: 1.1rem clamp(.75rem,1.3vw,1.4rem);
+  border-radius: .7rem;
+  border: 1px solid color-mix(in srgb, var(--tint) 21%,var(--line));
+  background: linear-gradient(112deg,color-mix(in srgb,var(--tint) 14%,var(--panel)),var(--panel));
+}
+.lake-dock canvas {
+  width: clamp(2.75rem,4.3vw,3.6rem);
+  image-rendering: pixelated;
+  flex: none;
+  transition: transform .22s;
+}
+.lake-dock button::after {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  top: 1.1rem;
+  width: 2px;
+  height: 2px;
+  background: var(--tint);
+  opacity: .48;
+  box-shadow: 0 2px var(--tint), 0 -2px var(--tint), 2px 0 var(--tint), -2px 0 var(--tint), -9px -6px var(--tint), -12px 7px var(--tint);
+}
+.lake-dock button:is(:focus-visible,:hover) {
+  border-color: var(--tint);
+  background-color: var(--shade);
+}
+.lake-dock button:is(:focus-visible,:hover) canvas { transform: translateY(-4px) rotate(-6deg) }
+.lake-dock button:is(:focus-visible,:hover)::after { opacity: 1 }
+.lake-dock strong { font-size: 1.07rem; font-weight: 650; letter-spacing: -.02em }
+.lake-dock small { display: block; margin-top: .24rem; color: var(--dim); font-size: .875rem }
+#lodge { width: 40rem }
+#lodge .bar { position: sticky; top: 0; background: var(--panel); z-index: 2 }
+#lodge-title { outline: none }
+#show-dock { font-size: .875rem; color: var(--accent); padding: .6rem }
+#lodge section { padding: 1.35rem }
+#lodge p { color: var(--dim); text-align: center; line-height: 1.55; margin-top: 1rem }
+#lodge p:empty { display: none }
+#lodge .lake-dock { grid-template-columns: 1fr 1fr; padding-top: 0 }
+#quick, #album { display: grid; grid-template-columns: 1fr 1fr; margin-top: 1rem; gap: .55rem }
+#quick button, #album button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  border-radius: .5rem;
+  gap: .7rem;
+  padding: .72rem;
+  min-height: 2.9rem;
+  font-size: .94rem;
+}
+#quick kbd { font: .83rem var(--mono); color: var(--dim); padding: .1rem .35rem; border: 1px solid var(--border); border-radius: .25rem }
+#quick button:hover, #album button:hover, #show-dock:hover { background: var(--shade) }
+#album button { justify-content: start; border: 1px dashed var(--border); min-height: 4.85rem }
+#album .icon { width: 2.15rem; height: 2.15rem; padding: .42rem; border-radius: 50%; color: var(--dim); background: var(--shade) }
+#album .earned { border: 1px solid color-mix(in srgb,var(--accent) 50%,var(--line)) }
+#album .earned .icon { color: var(--button-text); background: var(--button); transform: rotate(-12deg) }
+#album b { color: var(--accent); margin-left: auto }
+.lake-row, .lake-actions, #minutes, #inks { display: flex; align-items: center; gap: .65rem; justify-content: center; flex-wrap: wrap }
+.lake-row { justify-content: space-between; margin-bottom: 1rem }
+#trail-best { color: var(--dim); font-size: .9rem }
+.lake-actions { margin-top: 1.2rem }
+.lake-actions .btn { min-width: 8.5rem }
+#lodge progress { accent-color: var(--button); height: .65rem; width: 46% }
+#night-sky, #camp { position: relative; isolation: isolate; border-radius: .6rem; overflow: hidden; background: #0f0d21 }
+#night-sky { aspect-ratio: 300/160 }
+#night-sky canvas, #night-sky svg, #camp canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  z-index: -1;
+}
+#night-sky canvas { opacity: .53 }
+#night-sky button {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  width: clamp(2.55rem,8vw,3.25rem);
+  aspect-ratio: 1;
+  color: #ffefc5;
+  background: #15132dea;
+  border: 2px solid #dac6ff;
+  font: bold 1.1rem var(--mono);
+  border-radius: 50%;
+  box-shadow: 0 0 1rem #bbaaff66;
+  transition: none;
+}
+#night-sky button[aria-disabled=true] { cursor: default }
+#night-sky button[aria-disabled=false]:hover { border-color: #ffb760 }
+#night-sky button.lit { color: #21142b; border-color: white; background: #ffdc77; box-shadow: 0 0 1.8rem #ffb838; transform: translate(-50%,-50%) scale(1.15) }
+#trail #cue { min-height: 3.1em; display: grid; place-content: center; margin-top: .7rem }
+#trail .lake-actions { margin-top: .65rem }
+#camp { display: grid; place-items: center; min-height: 13rem; padding: 2rem 0; color: #ffefdc }
+#camp canvas { opacity: .42; object-fit: cover }
+#countdown { font: 700 clamp(3.5rem,12vw,5.5rem)/1.15 var(--mono); letter-spacing: -.06em; text-shadow: 0 3px #201328 }
+#camp #burn { margin-top: 1rem; width: 72% }
+#minutes,#inks { margin: 1rem auto; gap: .4rem }
+:is(#minutes,#inks) button {
+  flex: 1;
+  min-height: 2.7rem;
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  padding: .4rem;
+  font-size: .9rem;
+  white-space: nowrap;
+}
+:is(#minutes,#inks) button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); opacity: 1 }
+:is(#minutes,#inks) button:not(:disabled):hover { background: var(--shade) }
+#print { display: block; width: 100%; max-height: 43dvh; object-fit: contain }
+#card label { font-size: .9rem }
+#caption { background: var(--field); width: 100%; border: 1px solid var(--border); border-radius: .45rem; margin-top: .4rem; padding: .8rem }
+
+@media (max-width: 1100px) {
+  nav kbd { display: none }
+  .lake-dock { gap: .7rem }
+  .lake-dock button { padding: .95rem .75rem; gap: .62rem }
+  .lake-dock button::after { display: none }
+}
+@media (max-width: 940px) {
+  .lake-dock { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  nav { gap: 1.1rem }
+}
+@media (max-width: 760px) {
+  #lake-menu span, nav a[href="#home"] { display: none }
+  #lake-menu { min-width: 1.7rem; justify-content: center }
+  .lake-dock { padding-top: 1.2rem }
+}
+@media (max-width: 560px) {
+  #lodge section { padding: .9rem }
+  .lake-dock { gap: .55rem }
+  .lake-dock button { padding: .9rem .62rem; gap: .52rem }
+  .lake-dock strong { font-size: .97rem }
+  .lake-dock small { font-size: .8rem }
+  .lake-dock canvas { width: 2.2rem }
+  #quick, #album { gap: .35rem }
+  #album { grid-template-columns: 1fr }
+  #album button { min-height: 3.55rem }
+  #quick button { padding: .45rem; font-size: .86rem }
+  #lodge .bar { padding-inline: .9rem .35rem }
+  .lake-actions .btn { min-width: 0 }
+  nav { gap: .75rem }
+  nav [data-play] { display: none }
+  #inks { display: grid; grid-template-columns: 1fr 1fr }
+  #minutes button { padding: .25rem; font-size: .84rem }
+  #night-sky { aspect-ratio: 1.5 }
+}
+@media (max-width: 420px) {
+  .lake-dock button { flex-direction: column; text-align: center; gap: .3rem; padding: .65rem .2rem }
+  .lake-dock small { margin-top: .1rem }
+  .lake-dock button::after { display: block }
+  .lake-dock canvas { width: 2.5rem }
+  #lodge { max-width: calc(100vw - 1rem) }
+  #show-dock { padding-inline: .25rem }
+  #trail #cue { min-height: 4.65em }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lake-dock button:is(:focus-visible,:hover) canvas { transform: none }
+}
+
+#award {
+  position: fixed;
+  inset: auto 50% max(1rem,env(safe-area-inset-bottom)) auto;
+  width: max-content;
+  max-width: 90vw;
+  transform: translateX(50%);
+  z-index: 10;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  box-shadow: 0 6px 24px #0005;
+  pointer-events: none;
+  color: var(--ink);
+  font: 500 .92rem/1.4 var(--ui);
+  padding: .75rem 1rem;
+  border-radius: .55rem;
+  text-align: center;
+}
+#camp #flame {
+  position: relative;
+  width: 3.2rem;
+  height: auto;
+  z-index: 0;
+  opacity: 1;
+  filter: drop-shadow(0 0 .7rem #ff793a80);
+  transform-origin: bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #camp.burning #flame { animation: flicker 1s steps(4) infinite alternate }
+  @keyframes flicker { 35% { transform: scale(.95,1.08) } 70% { transform: scale(1.05,.97) } 100% { transform: scale(.96,1.05) } }
+}

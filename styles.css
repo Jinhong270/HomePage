@@ -641,14 +641,17 @@ dialog::backdrop { background: #060710b8; backdrop-filter: blur(6px) }
   .repo-line .icon-btn { position: absolute; top: .62rem; width: 2.35rem; height: 2.35rem }
   .repo-line .show-repo { right: 0 }
   .repo-line .save-repo { right: 1.8rem }
-  .repo { width: 100%; grid-template-columns: minmax(0,max-content) max-content max-content minmax(max-content,1fr); gap: .54rem 1.4rem; padding: 1rem 0 1.15rem 2.9rem }
-  .repo-main { grid-column: 1/-1; min-height: 1.62rem; padding-right: 4.18rem }
+  .repo { width: 100%; display: flex; flex-wrap: wrap; gap: .54rem 1.4rem; padding: 1rem 0 1.15rem 2.9rem }
+  .repo-main { flex: 0 0 100%; min-height: 1.62rem; padding-right: 4.18rem }
+  .repo-main > div { min-width: 0 }
+  .repo time { margin-left: auto }
+
   .repo-details { padding-left: 0; gap: .76rem }
   .clone input { font-size: .8rem; padding: .68rem .65rem }
   .clone button { padding-inline: .58rem; font-size: .81rem }
   .repo-facts { gap: .47rem 1rem; font-size: .82rem }
   .pixel-icon { position: absolute; top: 1.24rem; left: 0; height: 1.96rem; width: 1.96rem }
-  .repo p { font-size: .94rem }
+  .repo p { font-size: .94rem; margin-right: -4.18rem }
   .repo h3 { font-size: 1.06rem }
   .lang { max-width: 35vw }
   .repo time, .metric, .lang { font-size: .81rem }

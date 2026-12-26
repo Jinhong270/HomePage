@@ -4,13 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101114">
-  <meta name="description" data-i18n-content="page.description" content="">
+  <meta name="description" data-i18n-content="page.description" content="Explore Jinhong270’s GitHub repositories and play Star Lake Voyage, a pixel art game about a cat catching falling stars.">
+  <meta property="og:title" content="Jinhong270">
+  <meta property="og:description" content="Explore Jinhong270’s GitHub repositories and play Star Lake Voyage, a pixel art game about a cat catching falling stars.">
   <title data-i18n="page.title">Jinhong270</title>
+  <link rel="canonical" href="https://www.jh270.com/">
+  <meta property="og:url" content="https://www.jh270.com/">
   <link rel="icon" href="./assets/cat.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/JetBrainsMono.woff2" as="font" type="font/woff2" crossorigin>
   <script>try { if (localStorage.getItem('jh.theme') === 'day') document.documentElement.dataset.theme = 'day' } catch {}</script>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./game.css">
+  <link rel="stylesheet" href="./lake.css">
   <script defer src="./i18n/index.js"></script>
   <script defer src="./i18n/en.js"></script>
   <script defer src="./i18n/zh-CN.js"></script>
@@ -25,6 +30,8 @@
   <script defer src="./scripts/voyage.js"></script>
   <script defer src="./scripts/game.js"></script>
   <script defer src="./scripts/app.js"></script>
+  <script defer src="./scripts/camp.js"></script>
+  <script defer src="./scripts/lake.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -71,6 +78,7 @@
           <a href="#repositories" aria-keyshortcuts="R"><kbd>[R]</kbd><span data-i18n="nav.repos"></span></a>
           <button data-play aria-keyshortcuts="G"><kbd>[G]</kbd><span data-i18n="nav.game"></span></button>
           <button id="open-terminal" aria-keyshortcuts="T" data-i18n-title="nav.about"><kbd>[T]</kbd><svg class="icon" aria-hidden="true"><use href="#terminal"/></svg><span data-i18n="nav.terminal"></span></button>
+          <button id="lake-menu" aria-keyshortcuts="M" aria-haspopup="dialog" data-i18n-aria-label="lake.menu" data-i18n-title="lake.menu"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M1 1h6v6H1zm10 0h6v6h-6zM1 11h6v6H1zm10 0h6v6h-6z"/></svg><span data-i18n="lake.menu"></span></button>
         </nav>
         <label class="locale">
           <svg class="icon" aria-hidden="true"><use href="#globe"/></svg>
@@ -106,6 +114,7 @@
         </div>
       </div>
     </div>
+    <div class="wrap lake-dock" id="dock" role="group" data-i18n-aria-label="lake.menu"></div>
     <section class="wrap repositories" id="repositories" aria-labelledby="repo-title">
       <div class="repo-head">
         <h2 id="repo-title">
@@ -151,6 +160,67 @@
     <span>© <span id="year"></span> Jinhong270</span>
     <div class="sync"><span id="freshness"></span><button id="sync" class="icon-btn" data-i18n-aria-label="sync.refresh" data-i18n-title="sync.refresh"><svg class="icon" aria-hidden="true"><use href="#refresh"/></svg></button></div>
   </footer>
+  <div id="award" role="status" hidden></div>
+  <dialog id="lodge" aria-labelledby="lodge-title">
+    <div class="bar">
+      <h2 id="lodge-title" tabindex="-1"></h2>
+      <div class="bar-tools">
+        <button id="show-dock" data-i18n="lake.menu"></button>
+        <button class="icon-btn" data-close data-i18n-aria-label="lake.close"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button>
+      </div>
+    </div>
+    <section id="menu" hidden>
+      <div class="lake-dock" id="destinations"></div>
+      <div id="quick"></div>
+    </section>
+    <section id="trail" hidden>
+      <div class="lake-row">
+        <strong id="level"></strong>
+        <span id="trail-best"></span>
+      </div>
+      <div id="night-sky" role="group" data-i18n-aria-label="lake.trail">
+        <canvas width="300" height="160" aria-hidden="true"></canvas>
+        <svg viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true"><polyline id="trace" fill="none" stroke="#ffdc83" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      </div>
+      <p id="cue" role="status"></p>
+      <div class="lake-actions">
+        <button id="watch" class="btn primary"></button>
+        <button id="retry" class="btn outline" data-i18n="lake.reset"></button>
+      </div>
+    </section>
+    <section id="card" hidden>
+      <canvas id="print" width="1440" height="960" role="img" data-i18n-aria-label="lake.card"></canvas>
+      <div id="inks" role="group" data-i18n-aria-label="scene.choose"></div>
+      <label for="caption" data-i18n="lake.caption"></label>
+      <input id="caption" maxlength="52" autocomplete="off" data-i18n-placeholder="lake.greeting">
+      <div class="lake-actions">
+        <button class="btn primary" id="export"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span data-i18n="lake.png"></span></button>
+        <button class="btn outline" id="light"></button>
+      </div>
+      <p id="export-result" role="status"></p>
+    </section>
+    <section id="fire" hidden>
+      <div id="camp">
+        <canvas aria-hidden="true" width="300" height="124"></canvas>
+        <div id="countdown" role="timer"></div>
+        <div id="camp-state" role="status"></div>
+        <progress data-i18n-aria-label="lake.duration" id="burn"></progress>
+      </div>
+      <div id="minutes" role="group" data-i18n-aria-label="lake.duration"></div>
+      <div class="lake-actions">
+        <button id="ignite" class="btn primary"></button>
+        <button id="extinguish" class="btn outline" data-i18n="lake.reset"></button>
+      </div>
+      <p data-i18n="lake.continue"></p>
+    </section>
+    <section id="book" hidden>
+      <div class="lake-row">
+        <strong id="stamp-count"></strong><progress data-i18n-aria-label="lake.book" id="stamps"></progress>
+      </div>
+      <div id="album"></div>
+      <p id="storage-note"></p>
+    </section>
+  </dialog>
   <dialog id="viewer" data-i18n-aria-label="scene.title">
     <p id="scene-hint" data-i18n="scene.hint"></p>
     <button class="icon-btn" data-close data-i18n-aria-label="scene.close" data-i18n-title="scene.close" autofocus><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button>

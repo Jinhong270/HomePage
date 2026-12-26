@@ -197,7 +197,10 @@
 
   function toggleSaved(repo, btn) {
     if (saved.has(repo.name)) saved.delete(repo.name)
-    else saved.add(repo.name)
+    else {
+      saved.add(repo.name)
+      document.dispatchEvent(new Event('reposaved'))
+    }
     try { localStorage.setItem(savedKey, JSON.stringify([...saved])) } catch {}
     if (onlySaved) {
       const index = [...list.querySelectorAll('.save-repo')].indexOf(btn)
@@ -513,7 +516,7 @@
   const touch = matchMedia('(pointer: coarse)')
   const history = []
   let cursor = 0, initialView = false
-  const commands = ['whoami', 'repos', 'find', 'saved', 'play', 'daily', 'weather', 'view', 'theme', 'clear', 'exit', 'help']
+  const commands = ['whoami', 'repos', 'find', 'saved', 'play', 'daily', 'weather', 'view', 'theme', 'menu', 'clear', 'exit', 'help']
   function write(...children) {
     const line = create('p')
     line.append(...children)
@@ -611,6 +614,10 @@
         if (!Scene.select(argument.toLowerCase())) write(t('terminal.weather'))
         else write(Scene.current)
         break
+      case 'menu':
+        consolePanel.close()
+        $('lake-menu').click()
+        return
       case 'view':
         consolePanel.close()
         Scene.expand()
@@ -704,7 +711,7 @@
     if (event.defaultPrevented || event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || event.repeat) return
     if (document.querySelector('dialog[open]') || event.target.closest('input,select,textarea,[contenteditable]')) return
     const actions = {
-      h: () => home.click(), r: () => projects.click(), t: openTerminal, g: () => StarLake.open(),
+      m: () => $('lake-menu').click(), h: () => home.click(), r: () => projects.click(), t: openTerminal, g: () => StarLake.open(),
       '/': () => { search.focus({preventScroll:true}); search.scrollIntoView({block:'center'}) }
     }
     const key = event.key.toLowerCase()

@@ -169,6 +169,7 @@
   function select(mode) {
     if (!modes.includes(mode)) return false
     weather = mode
+    document.dispatchEvent(new Event('scenerychange'))
     try { localStorage.setItem('jh.weather',mode) } catch {}
     hideMenu(true)
     update()
@@ -307,5 +308,5 @@
     spot.addEventListener('pointerleave',() => { hover = false; if (scene) draw() })
   }
 
-  window.Scene = { start, select, expand, get current() { return name(weather) } }
+  window.Scene = { start, select, expand, name, get mode() { return weather }, get current() { return name(weather) } }
 })()

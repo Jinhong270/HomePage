@@ -257,6 +257,7 @@
   function updateStage(focus = true) {
     const { state,score } = game
     const playing = state === 'playing', paused = state === 'paused'
+    if (state === 'finished') document.dispatchEvent(new Event('voyagecomplete'))
     const ended = state === 'lost' || state === 'finished'
     const high = game.daily ? (daily.date === game.date ? daily.score : 0) : best
     const record = ended && score > high
