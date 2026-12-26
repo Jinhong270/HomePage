@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" data-i18n-content="page.description" content="">
+  <title data-i18n="page.title">Jinhong270</title>
+  <link rel="icon" href="./assets/cat.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/JetBrainsMono.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try { if (localStorage.getItem('jh.theme') === 'day') document.documentElement.dataset.theme = 'day' } catch {}</script>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./game.css">
+  <script defer src="./i18n/index.js"></script>
+  <script defer src="./i18n/en.js"></script>
+  <script defer src="./i18n/zh-CN.js"></script>
+  <script defer src="./scripts/landscape.js"></script>
+  <script defer src="./scripts/github.js"></script>
+  <script defer src="./scripts/voyage.js"></script>
+  <script defer src="./scripts/game.js"></script>
+  <script defer src="./scripts/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .6C5.6.6.4 5.8.4 12.2c0 5.1 3.3 9.5 7.9 11 .6.1.8-.2.8-.5v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.4 3.2 1.2a11 11 0 0 1 5.8 0C17.2 5.2 18.2 5.6 18.2 5.6c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3c0 .3.2.6.8.5a11.6 11.6 0 0 0 7.8-11C23.6 5.8 18.4.6 12 .6Z"/>
+    </symbol>
+    <symbol id="gamepad" viewBox="0 0 24 24">
+      <path d="M6 5.5h12c1.6 0 2.7 1.6 3.1 3.3l1.3 7.2c.6 3.4-2.5 4.3-4.3 2.2L16 15.7H8l-2.1 2.5C4.1 20.3 1 19.4 1.6 16l1.3-7.2C3.3 7.1 4.4 5.5 6 5.5Z"/>
+      <path d="M7.5 8.5v4m-2-2h4M15 11.6h.3m2.4-2.4h.3"/>
+    </symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9.1 9.1 0 1 0 20.8 14Z"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.8-8 12-8 12S4 15.8 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h.1m4.9 0h.1m4.9 0h.1M7 17.5h.1m4.9 0h.1"/></symbol>
+    <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2 20v-1a7 6 0 0 1 14 0v1m-.5-15.6a3.4 3.4 0 0 1 0 6.6m2.5 2a6 6 0 0 1 4 6.8"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 4h6l2 3h10v13H3Z"/><path d="M3 10h18"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7.2 1-5.2 5.1 1.2 7.1-6.3-3.4-6.3 3.4 1.2-7.1-5.2-5.1 7.2-1Z"/></symbol>
+    <symbol id="fork" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="12" cy="19" r="2.4"/><path d="M6 7.5v2.3c0 1.5.7 2.2 2.2 2.2h7.6c1.5 0 2.2-.7 2.2-2.2V7.5M12 12v4.6"/></symbol>
+    <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.2"/><path d="m16 16 5.5 5.5"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 3v6h-6M3 21v-6h6m11.5-6a9 9 0 0 0-17-.7m0 6.7a9 9 0 0 0 17 .7"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9-1h7"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="m7 4 12 8-12 8Z"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13 1 6 5m0-5-6 5"/></symbol>
+  </svg>
+  <a href="#repositories" class="skip" data-i18n="nav.skip"></a>
+  <main>
+    <div class="hero" id="home">
+      <div class="sky" aria-hidden="true"><canvas id="scene"></canvas><canvas id="lights"></canvas></div>
+      <header class="wrap mast">
+        <a class="brand" href="#home"><img src="./assets/cat.svg" width="37" height="31" alt="">Jinhong270</a>
+        <nav data-i18n-aria-label="nav.main">
+          <a href="#home" aria-keyshortcuts="H" aria-current="location"><kbd>[H]</kbd><span data-i18n="nav.home"></span></a>
+          <a href="#repositories" aria-keyshortcuts="R"><kbd>[R]</kbd><span data-i18n="nav.repos"></span></a>
+          <button data-play aria-keyshortcuts="G"><kbd>[G]</kbd><span data-i18n="nav.game"></span></button>
+          <button id="open-terminal" aria-keyshortcuts="T" data-i18n-title="nav.about"><kbd>[T]</kbd><span data-i18n="nav.terminal"></span></button>
+        </nav>
+        <label class="locale">
+          <svg class="icon" aria-hidden="true"><use href="#globe"/></svg>
+          <span data-i18n="locale.short" aria-hidden="true"></span>
+          <select id="locale" data-i18n-aria-label="locale.label" data-i18n-title="locale.label"></select>
+        </label>
+        <button id="theme" class="icon-btn" data-i18n-aria-label="theme.day"><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
+      </header>
+      <section class="wrap intro" aria-labelledby="name">
+        <div class="intro-text">
+          <p class="greeting"><span aria-hidden="true">&gt;</span> <span data-i18n="profile.greeting"></span></p>
+          <h1 id="name"><span id="display-name">Jinhong270</span><i aria-hidden="true"></i></h1>
+          <p class="bio" id="bio" hidden></p>
+          <div class="details" id="details" aria-live="polite"><span class="loading" data-i18n="profile.loading"></span></div>
+          <div class="actions">
+            <a class="btn primary" href="https://github.com/Jinhong270" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span data-i18n="profile.link"></span></a>
+            <button class="btn outline" data-play><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg><span data-i18n="profile.play"></span></button>
+          </div>
+        </div>
+      </section>
+      <button id="lake-cat" data-i18n-aria-label="profile.cat" data-play data-i18n-title="game.title" tabindex="-1"></button>
+    </div>
+    <section class="wrap repositories" id="repositories" aria-labelledby="repo-title">
+      <div class="repo-head">
+        <h2 id="repo-title">
+          <svg width="28" height="24" viewBox="0 0 16 13" fill="currentColor" aria-hidden="true" shape-rendering="crispEdges">
+            <path d="M1 0h5v1h1v1h7v1h1v2h-1V3H1v7H0V1h1Zm2 4h13v5h-1v3h-1v1H1v-3h1V7h1Z"/>
+          </svg>
+          <span data-i18n="repos.title"></span><span id="repo-count"></span>
+        </h2>
+        <div class="tools">
+          <label class="search-box">
+            <svg class="icon" aria-hidden="true"><use href="#search-icon"/></svg>
+            <input id="search" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="repos.search" data-i18n-aria-label="repos.searchLabel" aria-keyshortcuts="/">
+            <kbd>/</kbd>
+          </label>
+          <label class="option">
+            <span id="language-label" data-i18n="repos.all"></span>
+            <select id="language" data-i18n-aria-label="repos.language"><option value="" data-i18n="repos.all"></option></select>
+            <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+          </label>
+          <label class="option">
+            <span id="sort-label" data-i18n="repos.updated"></span>
+            <select id="sort" data-i18n-aria-label="repos.sort">
+              <option value="updated" data-i18n="repos.updated"></option>
+              <option value="stars" data-i18n="repos.stars"></option>
+              <option value="name" data-i18n="repos.name"></option>
+            </select>
+            <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+          </label>
+        </div>
+      </div>
+      <div id="network" role="status" hidden></div>
+      <p id="filter-result" class="sr-only" role="status"></p>
+      <ul id="repos" aria-busy="true"><li class="pending" data-i18n="repos.loading"></li></ul>
+      <button class="btn outline" id="more" data-i18n="repos.more" hidden></button>
+      <noscript><a href="https://github.com/Jinhong270?tab=repositories">GitHub · @Jinhong270</a></noscript>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>© <span id="year"></span> Jinhong270</span>
+    <div class="sync"><span id="freshness"></span><button id="sync" class="icon-btn" data-i18n-aria-label="sync.refresh" data-i18n-title="sync.refresh"><svg class="icon" aria-hidden="true"><use href="#refresh"/></svg></button></div>
+  </footer>
+  <dialog id="terminal-panel" aria-labelledby="console-title">
+    <div class="bar">
+      <h2 id="console-title"><svg class="icon" aria-hidden="true"><use href="#terminal"/></svg><span data-i18n="terminal.title"></span></h2>
+      <button class="icon-btn" data-close data-i18n-aria-label="terminal.close"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button>
+    </div>
+    <div id="terminal-output" role="log" data-i18n-aria-label="terminal.log" tabindex="0"></div>
+    <form id="command-form">
+      <span aria-hidden="true">❯</span>
+      <input id="command" autofocus type="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="100" data-i18n-placeholder="terminal.hint" data-i18n-aria-label="terminal.input">
+      <button type="submit" data-i18n-aria-label="terminal.run" data-i18n="terminal.enter"></button>
+    </form>
+    <div id="shortcuts" data-i18n-aria-label="terminal.shortcuts"></div>
+  </dialog>
+  <dialog id="game" aria-labelledby="game-title">
+    <div class="bar">
+      <h2 id="game-title"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg><span data-i18n="game.title"></span></h2>
+      <div class="bar-tools">
+        <button id="game-sound" class="icon-btn" data-i18n-aria-label="game.soundOn"><svg class="icon" aria-hidden="true"><use href="#mute"/></svg></button>
+        <button id="game-pause" class="icon-btn" data-i18n-aria-label="game.pause" disabled><svg class="icon" aria-hidden="true"><use href="#pause"/></svg></button>
+        <button data-close class="icon-btn" data-i18n-aria-label="game.close"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button>
+      </div>
+    </div>
+    <div id="lake">
+      <canvas id="playfield" role="img" data-i18n-aria-label="game.description"></canvas>
+      <div class="hud" hidden>
+        <span><span id="score"></span><small id="combo"></small></span>
+        <span id="timer"></span>
+        <span id="hearts"></span>
+      </div>
+      <div id="intermission">
+        <div class="instructions">
+          <p id="best"></p>
+          <h3 id="stage-title"></h3>
+          <p id="stage-tip"></p>
+          <button id="start" class="btn primary" autofocus data-i18n="game.start"></button>
+          <button id="restart" hidden data-i18n="game.restart"></button>
+        </div>
+      </div>
+    </div>
+    <div class="game-foot">
+      <p><span class="keys" data-i18n-keys="game.controls"></span><span class="touch" data-i18n="game.touch"></span></p>
+      <button id="pulse" disabled><span data-i18n="game.wave"></span><b id="charge">0/5</b></button>
+    </div>
+    <div class="sr-only" id="game-info" role="status"></div>
+  </dialog>
+</body>
+</html>

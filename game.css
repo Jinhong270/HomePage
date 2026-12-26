@@ -1,0 +1,145 @@
+#game { width: min(58rem, calc((100dvh - 10rem) * 1.9)); min-width: min(30rem, calc(100vw - 2rem)) }
+#game .bar-tools { display: flex; gap: .2rem; align-items: center }
+#lake {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: min(52vw, 30.5rem, calc(100dvh - 10rem));
+  min-height: 15rem;
+  background: #151429;
+  color: #fff5e7;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#playfield {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  outline: none;
+  cursor: crosshair;
+}
+#playfield:focus-visible { outline: 1px solid #ffc37d; outline-offset: -2px }
+.hud {
+  z-index: 0;
+  position: absolute;
+  inset: 1.17rem 1.5rem auto;
+  font: 600 1.1rem/1.5 var(--mono);
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  text-shadow: 1px 2px #0c0c22;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.hud::before {
+  content: "";
+  position: absolute;
+  inset: -1.2rem -1.5rem -.95rem;
+  background: linear-gradient(#0e0d23db, #0e0d2388 70%, transparent);
+  z-index: -1;
+}
+#score { color: #ffce72; text-align: left }
+#combo { display: block; line-height: 1.35; font: 600 .875rem var(--ui); color: #ffdf98; white-space: nowrap }
+#timer { text-align: center }
+#hearts { color: #ff8c78; text-align: right; letter-spacing: .14em; white-space: nowrap }
+#intermission {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #090b1b4a, #0c0b2180 47%, #110e2300 89%);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 0 1.5rem 5%;
+}
+.instructions { width: min(100%, 26rem); text-shadow: 0 2px 7px #0a0a12b3 }
+#stage-title:lang(en) { font-size: clamp(1.52rem, 7.65vw, 2.6rem); letter-spacing: -.025em }
+#stage-title { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: .06em; color: #fff5e5; margin: .28rem auto .65rem; line-height: 1.22 }
+#stage-tip { line-height: 1.7; text-wrap: balance; font-size: 1rem; color: #f7f0ff; white-space: pre-line }
+#best { font: 500 .93rem/1.5 var(--mono); color: #ffd696; letter-spacing: .04em }
+#start { display: flex; margin: 1.38rem auto 0; min-width: 9rem; background: #ff9665; color: #231621 }
+#start:hover { background: #ffb383 }
+#restart { color: #fff; text-shadow: 0 1px 3px #090419; padding: .6rem .8rem; margin-top: .18rem; font-size: .95rem }
+#restart:hover { text-decoration: underline }
+.game-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .78rem 1.35rem;
+  border-top: 1px solid var(--border);
+  gap: .5rem;
+  color: var(--dim);
+}
+.game-foot p { font-size: .92rem; line-height: 1.7 }
+.game-foot kbd {
+  display: inline-block;
+  font: .85rem/1.55 var(--mono);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: .3rem;
+  padding: 0 .36rem;
+  color: var(--ink);
+}
+.touch { display: none }
+#pulse {
+  --progress: 0%;
+  display: flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  justify-content: center;
+  white-space: nowrap;
+  gap: .5rem;
+  padding: .6rem .95rem;
+  min-width: 7.5rem;
+  font-weight: 600;
+  border-radius: .35rem;
+  border: 1px solid var(--border);
+  background: linear-gradient(to right, #ff94664f var(--progress), transparent var(--progress));
+  color: var(--ink);
+  opacity: 1;
+  touch-action: manipulation;
+}
+#pulse b { font: .94rem/1.3 var(--mono) }
+#pulse:enabled { color: var(--button-text); background: var(--button); border-color: var(--button); box-shadow: 0 0 15px #fe84562b }
+#pulse:enabled:active { transform: scale(.98) }
+@media (pointer:coarse), (max-width:700px) {
+  .keys { display: none }
+  .touch { display: inline }
+}
+@media (max-width:700px) and (orientation:portrait) {
+  #game { width: calc(100vw - 1.2rem); max-width: none; max-height: calc(100dvh - 1.2rem); min-width: 0 }
+  #lake { height: min(119vw, calc(100dvh - 10rem)); min-height: 18rem }
+  .hud { inset: .9rem .9rem auto; font-size: 1rem }
+  .hud::before { inset: -.9rem -.9rem -.9rem }
+  #intermission { padding: 0 1rem 7% }
+  #stage-title { font-size: 2.12rem }
+  #stage-tip { font-size: .95rem }
+  .game-foot { padding: .65rem .86rem; gap: .95rem }
+  .game-foot p { font-size: .87rem; line-height: 1.5; text-wrap: pretty }
+  #pulse { padding: .7rem .8rem; min-width: 6.6rem }
+}
+@media (max-width:400px) {
+  #stage-tip { line-height: 1.48 }
+  #start { margin-top: 1rem }
+  #game .bar h2 { gap: .42rem; font-size: 1rem }
+  #game .bar-tools { gap: 0 }
+  #game .bar { padding-left: .8rem }
+  #pulse { min-width: 0; padding-inline: .55rem; gap: .38rem; font-size: .92rem }
+}
+@media (max-width:350px) {
+  #game .bar h2 .icon { display: none }
+}
+@media (max-height:515px) {
+  #game { max-height: 100dvh; width: min(100vw, 58rem); max-width: none; min-width: 0; border-radius: 0 }
+  #game .bar { padding-block: .1rem }
+  .game-foot { padding: .24rem .8rem }
+  .game-foot p { font-size: .875rem }
+  #lake { height: calc(100dvh - 6.5rem); min-height: 13rem }
+  #stage-title, #stage-title:lang(en) { font-size: 1.75rem; margin: .1rem 0 }
+  #stage-tip { line-height: 1.38; font-size: .91rem }
+  #start { margin-top: .48rem; min-height: 2.28rem; padding-block: .42rem }
+  #intermission { padding-bottom: 0 }
+  .instructions:has(#restart:not([hidden])) #start { display: inline-flex; min-width: 7rem; margin-right: .75rem }
+  #restart { padding-block: .35rem }
+  #pulse { padding-block: .4rem }
+}
